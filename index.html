@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Font Converter</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
   <header class="global-nav">
@@ -14,6 +14,7 @@
       <nav class="tabs" role="tablist" aria-label="Language">
         <button type="button" role="tab" class="tab" data-lang="gu" id="tab-gu">Gujarati</button>
         <button type="button" role="tab" class="tab" data-lang="hi" id="tab-hi">Hindi</button>
+        <button type="button" role="tab" class="tab" data-view="pdf" id="tab-pdf">PDF file</button>
       </nav>
     </div>
   </header>
@@ -25,6 +26,7 @@
   </div>
 
   <main>
+    <div id="converterView">
     <section class="hero">
       <p class="lead">Old font text in, Unicode out. And back again.</p>
     </section>
@@ -65,17 +67,67 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="pdfView" hidden>
+      <section class="hero">
+        <p class="lead">Take the text out of a PDF typed in an old font.</p>
+      </section>
+      <section class="pdf-workspace" aria-label="PDF file">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-label">PDF file</span>
+            <label class="pill pill-primary file">
+              <input type="file" id="pdfFile" accept="application/pdf,.pdf">
+              <span>Choose PDF</span>
+            </label>
+          </div>
+          <div id="pdfDrop" class="drop">
+            <p id="pdfStatus" class="drop-status">Choose a PDF or drop it here. It is read in your browser and never uploaded.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <label for="pdfFont" class="card-label">Text from the PDF</label>
+            <select id="pdfFont" class="chip-select">
+              <optgroup label="Gujarati">
+                <option value="sulekh">Sulekh</option>
+                <option value="bharti-gopika">Bharti Gopika</option>
+                <option value="gopika-two">Gopika Two</option>
+                <option value="shree-guj-768">Shree Guj 768</option>
+              </optgroup>
+              <optgroup label="Hindi">
+                <option value="hi-sulekh">Sulekh</option>
+                <option value="hi-bharati-sangam-two">B Bharati Sangam Two</option>
+                <option value="hi-shree-dev-0714">Shree Dev 0714 (Version 1)</option>
+              </optgroup>
+            </select>
+          </div>
+          <textarea id="pdfText" class="legacy-text" spellcheck="false" placeholder="The PDF's text shows here, line by line"></textarea>
+          <div class="card-foot">
+            <span id="pdfTextCount" class="count">0 characters</span>
+            <span class="tools">
+              <button type="button" class="capsule" data-copy="pdfText">Copy</button>
+              <button type="button" class="capsule" data-clear="pdfText">Clear</button>
+              <button type="button" id="pdfConvert" class="pill pill-primary pill-small">Convert to Unicode <span aria-hidden="true">→</span></button>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
 
-  <script src="js/fonts/sulekh.js?v=11"></script>
-  <script src="js/fonts/bharti-gopika.js?v=11"></script>
-  <script src="js/fonts/gopika-two.js?v=11"></script>
-  <script src="js/fonts/shree-guj-768.js?v=11"></script>
-  <script src="js/fonts/hi-sulekh.js?v=11"></script>
-  <script src="js/fonts/hi-bharati-sangam-two.js?v=11"></script>
-  <script src="js/fonts/hi-shree-dev-0714.js?v=11"></script>
-  <script src="js/converter.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/fonts/sulekh.js?v=12"></script>
+  <script src="js/fonts/bharti-gopika.js?v=12"></script>
+  <script src="js/fonts/gopika-two.js?v=12"></script>
+  <script src="js/fonts/shree-guj-768.js?v=12"></script>
+  <script src="js/fonts/hi-sulekh.js?v=12"></script>
+  <script src="js/fonts/hi-bharati-sangam-two.js?v=12"></script>
+  <script src="js/fonts/hi-shree-dev-0714.js?v=12"></script>
+  <script src="js/converter.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
+  <script src="js/pdf-tab.js?v=12"></script>
 </body>
 </html>

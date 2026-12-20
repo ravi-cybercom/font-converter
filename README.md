@@ -7,6 +7,11 @@ Pick the language tab and the font, paste text into the left box (old font) or
 the right box (Unicode), and press the arrow for the direction you want. It
 runs entirely in the browser, with no server.
 
+The **PDF file** tab reads the text out of a PDF typed in one of the old fonts,
+page by page with the same line breaks, so it can be copied or sent straight to
+the converter. The PDF is read in the browser with pdf.js (Apache 2.0, in
+`vendor/pdfjs/`) and is never uploaded. A scanned PDF has no text to read.
+
 ## Use it
 
 Open `index.html` in a browser, or serve the folder with any static host
@@ -29,6 +34,8 @@ const back = conv.toUnicode(legacy, font);
 | `index.html`, `css/`, `js/app.js` | The converter page |
 | `js/converter.js` | Conversion engine (both directions) |
 | `js/fonts/*.js` | Character tables and choices for each font |
+| `js/pdf-tab.js` | The PDF file tab |
+| `vendor/pdfjs/` | pdf.js, used to read PDFs in the browser |
 | `fonts/` | Font files used to display the two boxes (they belong to their makers) |
 | `tests/` | Automated checks |
 | `docs/` | Notes on how the conversion rules work |
@@ -38,6 +45,7 @@ const back = conv.toUnicode(legacy, font);
 
 ```
 node tests/run-tests.js
+node tests/run-pdf-tests.mjs
 ```
 
 ## Adding a font

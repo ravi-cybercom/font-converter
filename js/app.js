@@ -32,11 +32,23 @@
     });
   }
 
+  var converterView = document.getElementById('converterView');
+  var pdfView = document.getElementById('pdfView');
+
+  // Shows the converter or the PDF tab and marks the chosen tab.
+  function showView(view) {
+    if (converterView) converterView.hidden = view !== 'converter';
+    if (pdfView) pdfView.hidden = view !== 'pdf';
+    document.querySelectorAll('.tab').forEach(function (t) {
+      var on = view === 'pdf' ? t.getAttribute('data-view') === 'pdf' : t.getAttribute('data-lang') === lang;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (view === 'pdf' && history.replaceState) history.replaceState(null, '', '#pdf');
+  }
+
   function setLang(next, fontId) {
     lang = next;
-    document.querySelectorAll('.tab').forEach(function (t) {
-      t.setAttribute('aria-selected', t.getAttribute('data-lang') === lang ? 'true' : 'false');
-    });
+    showView('converter');
     document.querySelectorAll('.lang-name').forEach(function (el) { el.textContent = langs[lang].name; });
     unicode.setAttribute('lang', lang);
     fillFonts();
@@ -58,8 +70,10 @@
 
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () {
+      if (t.getAttribute('data-view') === 'pdf') { showView('pdf'); return; }
       var next = t.getAttribute('data-lang');
-      if (next === lang) return;
+      if (next === lang && converterView && !converterView.hidden) return;
+      if (next === lang) { setLang(next, sel.value); return; }
       legacy.value = ''; unicode.value = '';
       count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
       setLang(next);
@@ -94,10 +108,26 @@
     });
   });
 
-  // #hindi, #hi or a Hindi font id opens the Hindi tab
+  // Used by the PDF tab.
+  window.GCApp = {
+    familyCss: function (id) {
+      return families[id] ? families[id].map(function (f) { return '"' + f + '"'; }).join(', ') + ', serif' : '';
+    },
+    openInConverter: function (text, fontId, convert) {
+      var next = fonts[fontId] && fonts[fontId].lang === 'hi' ? 'hi' : 'gu';
+      setLang(next, fontId);
+      legacy.value = text;
+      unicode.value = convert ? convert(fonts[sel.value], conv) : conv.toUnicode(text, fonts[sel.value]);
+      count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
+      window.scrollTo(0, 0);
+    }
+  };
+
+  // #pdf opens the PDF tab; #hindi, #hi or a Hindi font id opens the Hindi tab
   var hash = (location.hash || '').replace('#', '');
   if (hash === 'hindi' || hash === 'hi') setLang('hi');
   else if (hash === 'gujarati' || hash === 'gu') setLang('gu');
   else if (fonts[hash] && fonts[hash].lang === 'hi') setLang('hi', hash);
   else setLang('gu', fonts[hash] ? hash : null);
+  if (hash === 'pdf') showView('pdf');
 })();

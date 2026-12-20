@@ -115,7 +115,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 .unicode-text:lang(hi) { font-family: "GC Unicode", "Noto Sans Devanagari", "Mangal", "Nirmala UI", "Kohinoor Devanagari", "Lohit Devanagari", sans-serif; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--divider-soft); }
 .count { font-size: 14px; color: var(--ink-48); letter-spacing: -0.224px; }
-.tools { display: flex; gap: 8px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
 /* Buttons */
 .pill {
@@ -132,6 +132,15 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 }
 .capsule:hover { color: var(--primary); }
 .actions { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+/* PDF tab */
+.pdf-workspace { max-width: 1440px; margin: 0 auto; padding: 8px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.drop { padding: 40px 24px; margin: 20px; border: 2px dashed var(--hairline); border-radius: var(--r-md); text-align: center; background: var(--pearl); transition: border-color 0.15s ease, background 0.15s ease; }
+.drop.dragging { border-color: var(--primary); background: #eef5fd; }
+.drop-status { margin: 0; color: var(--ink-80); font-size: 17px; }
+.pill-small { padding: 6px 16px; font-size: 14px; }
+.card textarea#pdfText { white-space: pre; overflow-x: auto; }
+[hidden] { display: none !important; }
 
 /* Full-bleed tiles */
 .tile { padding: 80px 24px; }
@@ -176,7 +185,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
   .nav-inner { gap: 12px; padding: 0 12px; }
   .nav-link { display: none; }
   .tab { padding: 0 8px; }
-  .workspace { padding: 8px 12px 48px; gap: 16px; }
+  .workspace, .pdf-workspace { padding: 8px 12px 48px; gap: 16px; }
   .card textarea { font-size: 22px; padding: 16px; }
 }
 @media (max-width: 419px) {

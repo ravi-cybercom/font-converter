@@ -169,3 +169,19 @@ differently:
 `node tests/run-tests.js` checks the engine against every output observed on the
 reference converter (`tests/fixtures.json`, `tests/fixtures-hi.json`) and runs a
 round-trip test on `tests/corpus.txt` and `tests/corpus-hi.txt`.
+
+## Reading PDFs
+
+The PDF file tab uses pdf.js to get each page's text items. The items are put
+back into lines by their position: a new line where the next item sits lower on
+the page, a blank line where the gap is more than 1.5 times the usual line gap
+(the median for the page), and a space where two items on one line are drawn
+apart. Characters a symbol font gives in the private use area (U+F020 to U+F0FF)
+are moved back by 0xF000, and raw bytes 0x80 to 0x9F are read as Windows-1252,
+which is how the old fonts store those letters.
+
+Each font's real name (for example `Guj_Regular_Bold_SULEKH`) picks the
+converter font, by the text it covers most. Text in an ordinary font such as
+Arial is marked, and the Convert button leaves it as it is, so English words and
+numbers in the PDF stay readable. If the text box is edited, the whole text is
+converted with the font picked in the box.
