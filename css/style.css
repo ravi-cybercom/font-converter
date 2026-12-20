@@ -50,22 +50,30 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 /* Global nav: thin black bar */
 .global-nav { background: var(--black); color: #fff; position: relative; z-index: 3; }
 .nav-inner {
-  max-width: 1440px; margin: 0 auto; height: 44px; padding: 0 24px;
-  display: flex; align-items: center; gap: 28px;
-  font-size: 12px; letter-spacing: -0.12px; line-height: 1;
+  max-width: 1440px; margin: 0 auto; height: 60px; padding: 0 24px;
+  display: flex; align-items: center; justify-content: center;
 }
-.brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; letter-spacing: -0.224px; }
-.brand-mark {
-  width: 24px; height: 24px; border-radius: var(--r-sm); background: #fff; color: var(--black);
-  display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600;
+/* Tabs: a segmented control with a white pill that slides to the chosen tab. */
+.tabs {
+  position: relative; display: inline-flex; gap: 2px; padding: 4px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--pill);
 }
-.tabs { display: flex; gap: 4px; height: 100%; margin-left: auto; }
+.tab-indicator {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0;
+  background: #fff; border-radius: var(--pill);
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
 .tab {
-  background: none; border: 0; color: var(--body-muted); font-size: 12px; letter-spacing: -0.12px;
-  padding: 0 12px; height: 100%; cursor: pointer; border-bottom: 2px solid transparent;
+  position: relative; z-index: 1; background: none; border: 0; border-radius: var(--pill);
+  color: var(--body-muted); font-size: 14px; font-weight: 500; letter-spacing: -0.224px; line-height: 1;
+  padding: 9px 22px; cursor: pointer; transition: color 0.2s ease, background 0.2s ease;
 }
-.tab:hover { color: #fff; }
-.tab[aria-selected="true"] { color: #fff; border-bottom-color: #fff; }
+.tab:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.tab[aria-selected="true"] { color: var(--ink); font-weight: 600; background: transparent; }
+.tab:focus-visible { outline: 2px solid var(--primary-on-dark); outline-offset: 2px; }
+/* Before the script places the pill, the chosen tab gets its own white background. */
+.tabs:not(.ready) .tab[aria-selected="true"] { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .tab-indicator { transition: none; } }
 .nav-link { color: var(--body-muted); }
 .nav-link:hover { color: #fff; text-decoration: none; }
 
@@ -229,14 +237,12 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .hero { padding: 36px 20px 20px; }
   .hero h1 { font-size: 34px; }
   .lead { font-size: 21px; }
-  .nav-inner { gap: 12px; padding: 0 12px; }
-  .nav-link { display: none; }
-  .tab { padding: 0 8px; }
+  .nav-inner { padding: 0 12px; height: 56px; }
+  .tab { padding: 8px 14px; font-size: 13px; }
   .workspace, .pdf-workspace { padding: 16px 12px; gap: 16px; }
   .card textarea { font-size: 22px; padding: 16px; }
   .drop-status { white-space: normal; }
 }
 @media (max-width: 419px) {
   .hero h1 { font-size: 28px; }
-  .brand { font-size: 0; gap: 0; }
 }

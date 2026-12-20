@@ -44,7 +44,21 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (view === 'pdf' && history.replaceState) history.replaceState(null, '', '#pdf');
+    moveIndicator();
   }
+
+  // Slides the white pill under the chosen tab.
+  function moveIndicator() {
+    var bar = document.querySelector('.tabs');
+    var pill = bar && bar.querySelector('.tab-indicator');
+    var on = bar && bar.querySelector('.tab[aria-selected="true"]');
+    if (!pill || !on || !on.offsetWidth) return;
+    pill.style.width = on.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    bar.classList.add('ready');
+  }
+  window.addEventListener('resize', moveIndicator);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
 
   function setLang(next, fontId) {
     lang = next;
