@@ -110,8 +110,7 @@ version 2; how the two versions differ has not been checked yet.
 both Gujarati and Devanagari letters, so it shows Gujarati and Hindi Unicode text. The
 font files belong to their makers (Sulekh Softwares, Oasis Systems and Bhuj
 Mandir, as their name tables say) and were added at the project owner's request. If a file is missing, the page falls back
-to a copy of the font installed on the computer, or to one loaded with the file
-picker on the page.
+to a copy of the font installed on the computer.
 
 ## Hindi
 

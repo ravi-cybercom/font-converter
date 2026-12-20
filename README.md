@@ -22,7 +22,7 @@ Open `index.html` in a browser, or serve the folder with any static host
 The left box shows Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh text in those fonts,
 loaded from `fonts/` (the font files belong to their makers, Sulekh Softwares and
 Oasis Systems). For the other fonts, the left box uses the font if it is
-installed, or you can load your own font file on the page to preview the text.
+installed on the computer.
 
 ## Use the engine in code
 

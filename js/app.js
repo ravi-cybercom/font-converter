@@ -22,7 +22,6 @@
   var legacy = document.getElementById('legacy');
   var unicode = document.getElementById('unicode');
   var title = document.getElementById('title');
-  var fontStatus = document.getElementById('fontStatus');
   var lang = 'gu';
 
   function fillFonts() {
@@ -46,17 +45,14 @@
     applyFont();
   }
 
-  var loaded = {}; // font id -> family loaded from a file
-
   function applyFont() {
     var id = sel.value;
-    var list = (loaded[id] ? ['"' + loaded[id] + '"'] : []).concat(families[id].map(function (f) { return '"' + f + '"'; }));
+    var list = (families[id].map(function (f) { return '"' + f + '"'; }));
     legacy.style.fontFamily = list.join(', ') + ', serif';
     var name = fonts[id].name;
     title.textContent = langs[lang].name + ' ' + name + ' to Unicode Converter';
     document.title = name + ' to Unicode | Unicode to ' + name + ' | ' + langs[lang].name + ' Font Converter';
     if (history.replaceState) history.replaceState(null, '', '#' + id);
-    fontStatus.textContent = loaded[id] ? 'Using the font file you loaded.' : '';
   }
 
   function count(el, out) {
@@ -99,23 +95,6 @@
       var id = b.getAttribute('data-clear');
       document.getElementById(id).value = '';
       count(document.getElementById(id), id + 'Count');
-    });
-  });
-
-  document.getElementById('fontFile').addEventListener('change', function (e) {
-    var file = e.target.files && e.target.files[0];
-    if (!file || !window.FontFace) return;
-    var id = sel.value;
-    var family = 'user-' + id;
-    file.arrayBuffer().then(function (buf) {
-      var ff = new FontFace(family, buf);
-      return ff.load().then(function (f) {
-        document.fonts.add(f);
-        loaded[id] = family;
-        applyFont();
-      });
-    }).catch(function () {
-      fontStatus.textContent = 'That file could not be read as a font.';
     });
   });
 
