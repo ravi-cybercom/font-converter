@@ -1,5 +1,5 @@
 // Reads the sample PDFs in tests/pdf with the PDF tab's code and checks the text,
-// the line breaks and the font that was found. Run: node tests/run-pdf-tests.mjs
+// the line breaks (a paragraph's wrapped lines join into one) and the font that was found. Run: node tests/run-pdf-tests.mjs
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -12,9 +12,10 @@ const conv = require(root + '/js/converter.js');
 const font = id => require(root + '/js/fonts/' + id + '.js');
 
 const cases = [
-  { file: 'sulekh-test.pdf', font: 'sulekh', pages: 2, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો\nતેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી\nસારભૂત કથાઓ સાંભળતા હતા. ૧૨૩', page: 0 },
-  { file: 'sulekh-with-english.pdf', font: 'sulekh', pages: 1, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો\nતેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી\nસારભૂત કથાઓ સાંભળતા હતા. ૧૨૩\nEnglish line 2024' },
+  { file: 'sulekh-test.pdf', font: 'sulekh', pages: 2, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો તેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી સારભૂત કથાઓ સાંભળતા હતા. ૧૨૩', page: 0 },
+  { file: 'sulekh-with-english.pdf', font: 'sulekh', pages: 1, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો તેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી સારભૂત કથાઓ સાંભળતા હતા. ૧૨૩\nEnglish line 2024' },
   { file: 'verse-numbers-drawn-last.pdf', font: 'hi-sulekh', pages: 1, expect: 'प्रथम हि मूल से कहन लागे, श्रीहरि चरनकमल अनुरागे ।।\nउत्तरदिश रहे गिरिहि अनूपा, हिमाचल हि नाम महारूपा ।।०५।।\nगुफा सुंदर तामहिं शोभे, सदन सम देखत हि मन लोभे ।।\nतामहिं मनि दीपकहि समाना, प्रकाश जुत अनोपम नाना ।।०६।।' },
+  { file: 'paragraphs.pdf', font: 'sulekh', pages: 1, expect: 'સવારે ગામના લોકો મંદિરે ભેગા થયા અને સૌએ સાથે મળીને પ્રાર્થના કરી. પછી બાળકોએ સુંદર ગીતો ગાયાં અને વડીલોએ તેમને મીઠાઈ વહેંચી. આખો દિવસ આનંદમાં પસાર થયો.\nબપોરે વરસાદ શરૂ થયો, તેથી બધા ઘરમાં બેસીને વાતો કરવા લાગ્યા. કોઈએ જૂની વાર્તાઓ કહી, તો કોઈએ નવા સમાચાર સંભળાવ્યા.\nસાંજે આકાશ સાફ થયું અને સૌ ફરી બહાર નીકળ્યા.' },
   { file: 'gopika-two.pdf', font: 'gopika-two', pages: 1, expect: 'પરમ સુખના મૂળ જેવા\nકૃષ્ણ ભગવાન ગોપીઓ સાથે' }
 ];
 

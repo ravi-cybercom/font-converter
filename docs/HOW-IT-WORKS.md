@@ -217,3 +217,10 @@ converted with the font picked in the box.
   ends a line or comes just before a verse number (`साथ ।।`, `रूप ।।४३।।`).
   The marks after a verse number stay joined to it.
 
+A paragraph's wrapped lines are joined into one line, so the text can be
+pasted without fixing every line end. A line counts as wrapped when it runs to
+the right edge of the text block (the next line's first word would not have
+fitted after it) and the next line is not indented. A line still ends where a
+paragraph ends, where the next line is indented, after a verse mark (। or ।।),
+and where the text changes between an old font and an ordinary one.
+

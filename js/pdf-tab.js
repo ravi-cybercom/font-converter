@@ -87,26 +87,71 @@
     steps.sort(function (a, b) { return a - b; });
     var lineStep = steps.length ? steps[Math.floor(steps.length / 2)] : null;
 
-    var out = [];
-    lines.forEach(function (line, n) {
-      if (n > 0 && lineStep !== null) {
-        var gap = lines[n - 1].y - line.y;
-        if (gap > Math.max(lineStep, line.h) * 1.5 && out.length && out[out.length - 1] !== '') out.push('');
-      }
+    // Build each line's text and note where its ink starts and ends.
+    lines.forEach(function (line) {
       line.runs.sort(function (a, b) { return a.x - b.x || a.i - b.i; });
-      var text = '', endX = null;
+      var text = '', endX = null, startX = null;
       line.runs.forEach(function (r) {
         var piece = cleanText(r.it.str);
         if (endX !== null && r.x - endX > r.h * 0.2 && !/\s$/.test(text) && !/^\s/.test(piece)) text += ' ';
         if (plain && piece.trim() && plain(r.it.fontName)) piece = '\uE000' + piece + '\uE001';
         text += piece;
-        endX = Math.max(endX === null ? -Infinity : endX, r.x + r.w);
+        if (piece.trim()) {
+          if (startX === null) startX = r.x;
+          endX = Math.max(endX === null ? -Infinity : endX, r.x + r.w);
+        }
       });
-      text = text.replace(/[ \t]+$/, '').replace(/^[ \t]+/, '');
-      if (text !== '') out.push(text);
+      line.text = text.replace(/[ \t]+$/, '').replace(/^[ \t]+/, '');
+      line.startX = startX;
+      line.endX = endX;
     });
-    while (out.length && out[out.length - 1] === '') out.pop();
-    return out.join('\n');
+    lines = lines.filter(function (l) { return l.text !== ''; });
+    if (!lines.length) return '';
+
+    // The text block's left and right edges, to tell a wrapped line from the
+    // end of a paragraph: a line that runs to the right edge carries on into the
+    // next line, unless the next one is indented (a new paragraph).
+    var starts = lines.map(function (l) { return l.startX; }).sort(function (a, b) { return a - b; });
+    var ends = lines.map(function (l) { return l.endX; }).sort(function (a, b) { return a - b; });
+    var left = starts[Math.floor(starts.length * 0.25)];
+    var right = ends[Math.ceil((ends.length - 1) * 0.9)];
+
+    var out = '';
+    lines.forEach(function (line, n) {
+      if (n === 0) { out = line.text; return; }
+      var prev = lines[n - 1];
+      var gap = prev.y - line.y;
+      var h = Math.max(prev.h, line.h);
+      if (lineStep !== null && gap > Math.max(lineStep, line.h) * 1.5) { out += '\n\n' + line.text; return; }
+      // Would the next line's first word have fitted at the end of this one? If
+      // not, the line was wrapped. (The word's width is estimated from its share
+      // of the line's characters.)
+      var plainNext = line.text.replace(/[\uE000\uE001]/g, '');
+      var firstWord = plainNext.split(/\s+/)[0] || '';
+      var wordW = plainNext.length ? (line.endX - line.startX) * firstWord.length / plainNext.length : 0;
+      var full = right - left > h * 8 && right - prev.endX < Math.max(h * 1.5, wordW + h * 0.3);
+      var indented = line.startX - left > h * 0.8;
+      var sameLeft = Math.abs(prev.startX - left) <= h * 0.8 || prev.startX - left > h * 0.8;
+      // U+E002 marks a wrapped line; readPdf turns it into a space, or back
+      // into a line break when the line ends with a verse mark.
+      // A line in an ordinary font after one in the old font (or the other way
+      // round) is a different piece of text, so it keeps its own line.
+      var sameKind = allPlain(prev.text) === allPlain(line.text);
+      out += (full && !indented && sameLeft && sameKind ? '\uE002' : '\n') + line.text;
+    });
+    return out;
+  }
+
+  function allPlain(t) { return /^(?:\s*\uE000[^\uE001]*\uE001)+\s*$/.test(t); }
+
+  // Joins wrapped lines, except after a danda (verse lines keep their breaks).
+  function joinWrapped(text, fontId) {
+    var d = '\u0964\u0965' + (DANDA_CODE[fontId] || '');
+    return text.replace(/([^\uE002\n]*?)[ \t]*\uE002[ \t]*/g, function (all, before) {
+      var tail = before.replace(/[\uE000\uE001\s]+$/, '');
+      var last = tail.charAt(tail.length - 1);
+      return before.replace(/[ \t]+$/, '') + (last && d.indexOf(last) >= 0 ? '\n' : ' ');
+    });
   }
 
   var lib = null;
@@ -164,7 +209,8 @@
         var hasOld = Object.keys(fontNames).some(function (nm) { return fontFor(nm); });
         if (!hasOld) marked = marked.replace(/[\uE000\uE001]/g, '');
         task.destroy();
-        marked = spaceDandas(marked, guessFont(fontNames));
+        var fontId = guessFont(fontNames);
+        marked = spaceDandas(joinWrapped(marked, fontId), fontId);
         return { text: marked.replace(/[\uE000\uE001]/g, ''), marked: marked, pages: pages.length, fonts: fontNames };
       });
     });
@@ -206,7 +252,7 @@
     }).join('');
   }
 
-  var api = { readPdf: readPdf, convertMarked: convertMarked, spaceDandas: spaceDandas, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
+  var api = { readPdf: readPdf, convertMarked: convertMarked, spaceDandas: spaceDandas, joinWrapped: joinWrapped, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   window.GCPdf = api;
 
