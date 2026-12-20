@@ -2,6 +2,7 @@
    missing the browser falls back to an installed copy of the font. */
 @font-face { font-family: "GC Sulekh"; src: url("../fonts/Sulekh_Gujarati.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Bharti Gopika"; src: url("../fonts/Bharti_Gopika_Gujarati.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "GC Hindi Sulekh"; src: url("../fonts/Sulekh_Hindi.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Gopika Two"; src: url("../fonts/Gopika_Two.ttf") format("truetype"); font-display: swap; }
 
 :root {

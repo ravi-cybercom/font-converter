@@ -105,7 +105,7 @@ version 2; how the two versions differ has not been checked yet.
 ## Showing the left box in the font
 
 `css/style.css` loads `fonts/Sulekh_Gujarati.ttf`, `fonts/Bharti_Gopika_Gujarati.ttf`
-and `fonts/Gopika_Two.ttf` for those three fonts. The font files belong to their
+`fonts/Gopika_Two.ttf` and `fonts/Sulekh_Hindi.ttf` for those four fonts. The font files belong to their
 makers (Sulekh Softwares and Oasis Systems, as their name tables say) and were
 added at the project owner's request. If a file is missing, the page falls back
 to a copy of the font installed on the computer, or to one loaded with the file

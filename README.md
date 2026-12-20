@@ -19,7 +19,7 @@ Open `index.html` in a browser, or serve the folder with any static host
 `index.html#shree-guj-768` or `index.html#hi-shree-dev-0714`, and
 `index.html#hindi` opens the Hindi tab.
 
-The left box shows Sulekh, Bharti Gopika and Gopika Two text in those fonts,
+The left box shows Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh text in those fonts,
 loaded from `fonts/` (the font files belong to their makers, Sulekh Softwares and
 Oasis Systems). For the other fonts, the left box uses the font if it is
 installed, or you can load your own font file on the page to preview the text.
@@ -44,7 +44,7 @@ conv.toLegacy('भारत', shreeDev);  // '^maV'
 | `js/converter.js` | Conversion engine (both directions) |
 | `js/fonts/*.js` | Character tables and choices for each font |
 | `tests/` | Checks against the reference converter's observed output |
-| `fonts/` | Sulekh, Bharti Gopika and Gopika Two font files for the left box |
+| `fonts/` | Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh font files for the left box |
 | `docs/HOW-IT-WORKS.md` | How the logic was found, and the rules |
 | `docs/research/` | Raw probe inputs and outputs from the reference (`hindi/` for the Hindi fonts) |
 | `tools/align.py` | Helper used to line up probe output |
