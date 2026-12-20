@@ -186,8 +186,10 @@ round-trip test on `tests/corpus.txt` and `tests/corpus-hi.txt`.
 ## Reading PDFs
 
 The PDF file tab uses pdf.js to get each page's text items. The items are put
-back into lines by their position: a new line where the next item sits lower on
-the page, a blank line where the gap is more than 1.5 times the usual line gap
+back into lines by their position on the page, not by the order the PDF stores
+them, since many PDFs draw every line's text first and the verse numbers at the
+right afterwards. Items whose baselines are within half a line height share a
+line and are read left to right; a blank line where the gap is more than 1.5 times the usual line gap
 (the median for the page), and a space where two items on one line are drawn
 apart. Characters a symbol font gives in the private use area (U+F020 to U+F0FF)
 are moved back by 0xF000, and raw bytes 0x80 to 0x9F are read as Windows-1252,

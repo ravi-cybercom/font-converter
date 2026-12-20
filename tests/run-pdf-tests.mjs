@@ -14,6 +14,7 @@ const font = id => require(root + '/js/fonts/' + id + '.js');
 const cases = [
   { file: 'sulekh-test.pdf', font: 'sulekh', pages: 2, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો\nતેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી\nસારભૂત કથાઓ સાંભળતા હતા. ૧૨૩', page: 0 },
   { file: 'sulekh-with-english.pdf', font: 'sulekh', pages: 1, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો\nતેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી\nસારભૂત કથાઓ સાંભળતા હતા. ૧૨૩\nEnglish line 2024' },
+  { file: 'verse-numbers-drawn-last.pdf', font: 'hi-sulekh', pages: 1, expect: 'प्रथम हि मूल से कहन लागे, श्रीहरि चरनकमल अनुरागे ।।\nउत्तरदिश रहे गिरिहि अनूपा, हिमाचल हि नाम महारूपा ।।०५।।\nगुफा सुंदर तामहिं शोभे, सदन सम देखत हि मन लोभे ।।\nतामहिं मनि दीपकहि समाना, प्रकाश जुत अनोपम नाना ।।०६।।' },
   { file: 'gopika-two.pdf', font: 'gopika-two', pages: 1, expect: 'પરમ સુખના મૂળ જેવા\nકૃષ્ણ ભગવાન ગોપીઓ સાથે' }
 ];
 

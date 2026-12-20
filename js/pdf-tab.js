@@ -50,58 +50,60 @@
 
   function cleanName(n) { return String(n || '').replace(/^[A-Z]{6}\+/, ''); }
 
-  // Joins one page's text items into the same lines as the PDF: a new line where
-  // the PDF moves down a line, a blank line where it leaves a bigger gap (a new
-  // paragraph), and a space where words on one line are drawn apart.
+  // Joins one page's text items into the same lines as the PDF. Items are put
+  // into lines by where they sit on the page, not by the order the PDF stores
+  // them, because many PDFs draw the text of each line first and the verse
+  // numbers or other right-hand parts afterwards. Within a line items go left to
+  // right, with a space where they are drawn apart; a bigger gap between lines
+  // (a new paragraph) becomes a blank line.
   // When plain(fontName) says a run is in an ordinary font (English, numbers), the run
   // is wrapped in U+E000/U+E001 so the converter can leave it as it is.
   function pageText(items, plain) {
-    var lines = [];          // finished lines; '' marks a blank line
-    var cur = '';
-    var lastY = null, lastEndX = null, lastH = 0;
-    function endLine() { lines.push(cur.replace(/[ \t]+$/, '')); cur = ''; }
-    // The usual distance between lines (the median), to tell a new line from a paragraph gap.
-    var steps = [], py = null;
-    items.forEach(function (it) {
-      if (!it.str || !it.transform) return;
-      var hh = Math.abs(it.height || it.transform[3] || 0) || 10;
-      if (py !== null && Math.abs(py - it.transform[5]) > hh * 0.4) steps.push(Math.abs(py - it.transform[5]));
-      py = it.transform[5];
+    var runs = [];
+    items.forEach(function (it, i) {
+      if (typeof it.str !== 'string' || it.str === '') return;
+      var t = it.transform || [1, 0, 0, 1, 0, 0];
+      var h = Math.abs(it.height || t[3] || 0) || 10;
+      runs.push({ it: it, x: t[4], y: t[5], h: h, w: it.width || 0, i: i });
     });
+    if (!runs.length) return '';
+
+    // Group runs whose baselines are close into one line, top of the page first.
+    var byY = runs.slice().sort(function (a, b) { return b.y - a.y || a.i - b.i; });
+    var lines = [];
+    byY.forEach(function (r) {
+      var line = lines[lines.length - 1];
+      if (line && Math.abs(line.y - r.y) <= Math.max(line.h, r.h) * 0.5) {
+        line.runs.push(r);
+        if (r.it.str.trim() && r.h > line.h) line.h = r.h;
+      } else {
+        lines.push({ y: r.y, h: r.h, runs: [r] });
+      }
+    });
+
+    // The usual distance between lines (the median), to tell a new line from a paragraph gap.
+    var steps = [];
+    for (var k = 1; k < lines.length; k++) steps.push(lines[k - 1].y - lines[k].y);
     steps.sort(function (a, b) { return a - b; });
     var lineStep = steps.length ? steps[Math.floor(steps.length / 2)] : null;
-    items.forEach(function (it) {
-      if (typeof it.str !== 'string') return;
-      var t = it.transform || [1, 0, 0, 1, 0, 0];
-      var x = t[4], y = t[5];
-      var h = Math.abs(it.height || t[3] || 0) || lastH || 10;
-      if (it.str === '' && !it.hasEOL) return;
-      if (lastY !== null && it.str !== '') {
-        var dy = lastY - y;
-        if (Math.abs(dy) > h * 0.4) {
-          // Moved to another line.
-          if (cur !== '') endLine();
-          if (lineStep !== null && Math.abs(dy) > Math.max(lineStep, h) * 1.5) lines.push('');
-          lastEndX = null;
-        } else if (lastEndX !== null && x - lastEndX > h * 0.2 && !/\s$/.test(cur) && !/^\s/.test(it.str)) {
-          cur += ' ';
-        }
-      }
-      var piece = cleanText(it.str);
-      if (plain && piece && plain(it.fontName)) piece = '\uE000' + piece + '\uE001';
-      cur += piece;
-      if (it.str !== '') {
-        lastY = y; lastH = h;
-        lastEndX = x + (it.width || 0);
-      }
-      if (it.hasEOL) { if (cur !== '') endLine(); lastEndX = null; }
-    });
-    if (cur !== '') endLine();
-    // Blank lines come only from the PDF's own gaps; never two in a row.
+
     var out = [];
-    lines.forEach(function (l) {
-      if (l === '' && (out.length === 0 || out[out.length - 1] === '')) return;
-      out.push(l);
+    lines.forEach(function (line, n) {
+      if (n > 0 && lineStep !== null) {
+        var gap = lines[n - 1].y - line.y;
+        if (gap > Math.max(lineStep, line.h) * 1.5 && out.length && out[out.length - 1] !== '') out.push('');
+      }
+      line.runs.sort(function (a, b) { return a.x - b.x || a.i - b.i; });
+      var text = '', endX = null;
+      line.runs.forEach(function (r) {
+        var piece = cleanText(r.it.str);
+        if (endX !== null && r.x - endX > r.h * 0.2 && !/\s$/.test(text) && !/^\s/.test(piece)) text += ' ';
+        if (plain && piece.trim() && plain(r.it.fontName)) piece = '\uE000' + piece + '\uE001';
+        text += piece;
+        endX = Math.max(endX === null ? -Infinity : endX, r.x + r.w);
+      });
+      text = text.replace(/[ \t]+$/, '').replace(/^[ \t]+/, '');
+      if (text !== '') out.push(text);
     });
     while (out.length && out[out.length - 1] === '') out.pop();
     return out.join('\n');
