@@ -4,6 +4,19 @@ This page explains how the Gujarati (Sulekh, Bharti Gopika, Shree Guj 768) and
 Hindi (Sulekh, B Bharati Sangam Two, Shree Dev 0714 version 1) conversion was
 worked out, and the rules the engine (`js/converter.js`) follows.
 
+## What is this project's own
+
+- The engine in `js/converter.js` and its rules (reph, half letters, i sign
+  order, nukta, tails), written from scratch.
+- The page, its design, the live conversion while typing, and the PDF file tab.
+- The Gopika Two table, built from the font file's own glyphs.
+
+The other character tables were decoded by watching the reference converter's
+public demo, as described below. Character tables like these follow from the
+fonts themselves, so any correct converter for these fonts gives the same
+output. The raw probe inputs and outputs are kept in `docs/research/` as the
+record of that work.
+
 ## How the logic was found
 
 The reference converter (pramukhfontconverter.com) does its conversion on its

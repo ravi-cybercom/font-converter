@@ -1,4 +1,4 @@
-/* Font data for Shree Dev 0714 (Version 1) (Hindi).
+/* Font data for Shree Dev 0714 (Hindi).
  * The right-hand part of some letters is its own glyph: $ for क फ ऊ ऋ, > for ट ठ ड ढ. Signs below or above the letter are typed before it.
  * The nukta glyph (µ) is typed before its letter.
  * Code table decoded by black-box observation of Pramukh Font Converter's public demo (see docs/HOW-IT-WORKS.md).
@@ -7,7 +7,7 @@
 (function (root) {
   var font = {
     "id": "hi-shree-dev-0714",
-    "name": "Shree Dev 0714 (Version 1)",
+    "name": "Shree Dev 0714",
     "lang": "hi",
     "script": "devanagari",
     "prefer": {

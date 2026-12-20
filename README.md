@@ -12,6 +12,14 @@ page by page with the same line breaks, so it can be copied or sent straight to
 the converter. The PDF is read in the browser with pdf.js (Apache 2.0, in
 `vendor/pdfjs/`) and is never uploaded. A scanned PDF has no text to read.
 
+## How it was built
+
+The conversion engine, the page and the PDF reader were written for this
+project. No code or files were taken from any other converter. The character
+tables were worked out from the font files and from watching what a public
+online converter returns, and the output was compared with it so that text
+converts the same way. `docs/HOW-IT-WORKS.md` has the details and the evidence.
+
 ## Use it
 
 Open `index.html` in a browser, or serve the folder with any static host
