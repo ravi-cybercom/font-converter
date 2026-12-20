@@ -89,7 +89,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 
 /* Workspace: two large cards */
 .workspace {
-  max-width: 1440px; margin: 0 auto; padding: 32px 24px 80px;
+  max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 24px; align-items: stretch;
 }
 .card {
@@ -107,7 +107,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 .chip-select:disabled { cursor: default; color: var(--ink-48); background-image: none; padding-right: 16px; }
 .card textarea {
   flex: 1; border: 0; outline: none; resize: vertical; width: 100%;
-  min-height: max(420px, calc(100vh - 250px));
+  min-height: 240px;
   padding: 20px 24px; font-size: 26px; line-height: 1.6; letter-spacing: 0; color: var(--ink); background: transparent;
 }
 .card textarea::placeholder { color: var(--ink-48); font-family: var(--font-text); font-size: 17px; }
@@ -132,6 +132,13 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 }
 .capsule:hover { color: var(--primary); }
 .actions { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+/* The page fills the window exactly on wide screens: the boxes grow to the
+   bottom edge, so there is nothing to scroll. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#converterView, #pdfView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.workspace { flex: 1; }
 
 /* Font picker (js/dropdown.js) */
 .dd { position: relative; display: inline-block; max-width: 70%; }
@@ -173,7 +180,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 @media (prefers-reduced-motion: reduce) { .dd-list { animation: none; } .dd-chevron { transition: none; } }
 
 /* PDF tab */
-.pdf-workspace { max-width: 1440px; margin: 0 auto; padding: 32px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.pdf-workspace { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 24px; }
 .drop { padding: 40px 24px; margin: 20px; border: 2px dashed var(--hairline); border-radius: var(--r-md); text-align: center; background: var(--pearl); transition: border-color 0.15s ease, background 0.15s ease; }
 .drop.dragging { border-color: var(--primary); background: #eef5fd; }
 .drop-status { margin: 0; color: var(--ink-80); font-size: 17px; }
@@ -224,7 +231,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
   .nav-inner { gap: 12px; padding: 0 12px; }
   .nav-link { display: none; }
   .tab { padding: 0 8px; }
-  .workspace, .pdf-workspace { padding: 16px 12px 48px; gap: 16px; }
+  .workspace, .pdf-workspace { padding: 16px 12px; gap: 16px; }
   .card textarea { font-size: 22px; padding: 16px; }
 }
 @media (max-width: 419px) {
