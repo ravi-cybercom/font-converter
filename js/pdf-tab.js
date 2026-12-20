@@ -317,7 +317,7 @@
       if (!res.text) {
         status.textContent = pagesTxt + ' read, but the PDF has no text in it. It may be a scanned image.';
       } else if (id) {
-        status.textContent = pagesTxt + ' read. Font found: ' + fonts[id].name + ' (' + (fonts[id].lang === 'hi' ? 'Hindi' : 'Gujarati') + ').';
+        status.textContent = pagesTxt + ' read.';
       } else {
         status.textContent = pagesTxt + ' read. Pick the font the PDF was typed in before you convert.';
       }
