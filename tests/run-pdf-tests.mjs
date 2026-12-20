@@ -10,6 +10,10 @@ globalThis.document = { baseURI: pathToFileURL(root + '/').href };
 const P = require(root + '/js/pdf-tab.js');
 const conv = require(root + '/js/converter.js');
 const font = id => require(root + '/js/fonts/' + id + '.js');
+// As on the page: the PDF tab checks line ends on converted text.
+const allFonts = {};
+for (const id of ['sulekh', 'hi-sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768', 'hi-bharati-sangam-two', 'hi-shree-dev-0714']) allFonts[id] = font(id);
+P.setConverter(conv, allFonts);
 
 const cases = [
   { file: 'sulekh-test.pdf', font: 'sulekh', pages: 2, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો તેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી સારભૂત કથાઓ સાંભળતા હતા. ૧૨૩', page: 0 },
@@ -38,6 +42,13 @@ const dandaCases = [
   ['ÐâÓÈóó\nÐâÓÈóó43óó', 'hi-sulekh', 'ÐâÓÈ óó\nÐâÓÈ óó43óó'],
   ['\uE000रूप\uE001\uE000।।\uE001', null, '\uE000रूप \uE001\uE000।।\uE001']
 ];
+// Couplet lines keep their breaks even when the PDF has codes that draw nothing
+// after the ; or the verse number (Gopika Two's _ here).
+{
+  const toU = s => conv.toUnicode(s, allFonts['gopika-two']);
+  const got = P.joinWrapped('…t÷t;_\uE002[tu…tE...11_\uE002y', 'gopika-two', toU);
+  if (got === '…t÷t;_\n[tu…tE...11_\ny') pass++; else { fail++; console.log('FAIL stray code', JSON.stringify(got)); }
+}
 for (const [inp, id, want] of dandaCases) {
   const got = P.spaceDandas(inp, id);
   if (got === want) pass++; else { fail++; console.log('FAIL danda', JSON.stringify(inp), JSON.stringify(got)); }

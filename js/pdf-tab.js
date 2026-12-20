@@ -149,13 +149,27 @@
   // (...૪૧), or with ; or , when the next line ends with a verse number (the
   // first half of a couplet).
   var SEMI_CODE = { 'sulekh': 'ñ', 'hi-sulekh': 'ñ' };
-  function joinWrapped(text, fontId) {
+  // toUni (optional) converts old-font text to Unicode, so a line's real last
+  // character is checked even when the PDF has stray codes after it that draw
+  // nothing.
+  function joinWrapped(text, fontId, toUni) {
     var danda = '\u0964\u0965' + (DANDA_CODE[fontId] || '');
-    var pause = ',' + (SEMI_CODE[fontId] || ';');
+    var pause = ',;' + (SEMI_CODE[fontId] || '');
     var digit = /[0-9\u0966-\u096F\u0AE6-\u0AEF]/;
+    var TRAIL = /[\s\u00AD\u200B-\u200D\uFEFF\uE000\uE001)\]'"\u2019\u201D]+$/;
     function lastChar(t) {
-      t = t.replace(/[\uE000\uE001\s]+$/, '');
-      return t.charAt(t.length - 1);
+      var raw = t.replace(TRAIL, '');
+      var c = raw.charAt(raw.length - 1);
+      if (toUni && raw) {
+        // Convert only the old-font part of the line's end.
+        var tail = raw.slice(-12).replace(/\uE000[^\uE001]*(\uE001|$)/g, function (m) { return m; });
+        var u = '';
+        try { u = tail.split(/(\uE000[^\uE001]*\uE001?)/).map(function (part) {
+          return part.charAt(0) === '\uE000' ? part : toUni(part);
+        }).join('').replace(TRAIL, ''); } catch (e) { u = ''; }
+        if (u) c = u.charAt(u.length - 1);
+      }
+      return c;
     }
     function endsVerse(t) { var c = lastChar(t); return !!c && (digit.test(c) || danda.indexOf(c) >= 0); }
     var parts = text.split(/(\n|\uE002)/);
@@ -164,10 +178,19 @@
       var prev = parts[k - 1], next = parts[k + 1] || '';
       if (parts[k] === '\n') { out += '\n' + next; continue; }
       var c = lastChar(prev);
-      var keep = endsVerse(prev) || (pause.indexOf(c) >= 0 && !!c && endsVerse(next));
+      var keep = endsVerse(prev) || (!!c && pause.indexOf(c) >= 0 && endsVerse(next));
       out = out.replace(/[ \t]+$/, '') + (keep ? '\n' : ' ') + next.replace(/^[ \t]+/, '');
     }
     return out;
+  }
+
+  // The converter and fonts, when the page has them (tests can set them).
+  var convHook = null;
+  function setConverter(conv, fonts) { convHook = { conv: conv, fonts: fonts }; }
+  function toUniFor(fontId) {
+    var h = convHook || (typeof window !== 'undefined' && window.GujConverter && window.GujFonts ? { conv: window.GujConverter, fonts: window.GujFonts } : null);
+    if (!h || !fontId || !h.fonts[fontId]) return null;
+    return function (s) { return s ? h.conv.toUnicode(s, h.fonts[fontId]) : ''; };
   }
 
   var lib = null;
@@ -226,7 +249,7 @@
         if (!hasOld) marked = marked.replace(/[\uE000\uE001]/g, '');
         task.destroy();
         var fontId = guessFont(fontNames);
-        marked = spaceDandas(joinWrapped(marked, fontId), fontId);
+        marked = spaceDandas(joinWrapped(marked, fontId, toUniFor(fontId)), fontId);
         return { text: marked.replace(/[\uE000\uE001]/g, ''), marked: marked, pages: pages.length, fonts: fontNames };
       });
     });
@@ -268,7 +291,7 @@
     }).join('');
   }
 
-  var api = { readPdf: readPdf, convertMarked: convertMarked, spaceDandas: spaceDandas, joinWrapped: joinWrapped, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
+  var api = { readPdf: readPdf, convertMarked: convertMarked, spaceDandas: spaceDandas, joinWrapped: joinWrapped, setConverter: setConverter, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   window.GCPdf = api;
 
