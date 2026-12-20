@@ -44,7 +44,7 @@ conv.toLegacy('भारत', shreeDev);  // '^maV'
 | `js/converter.js` | Conversion engine (both directions) |
 | `js/fonts/*.js` | Character tables and choices for each font |
 | `tests/` | Checks against the reference converter's observed output |
-| `fonts/` | Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh font files for the left box |
+| `fonts/` | Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh font files for the left box, and a Gujarati Unicode font for the right box |
 | `docs/HOW-IT-WORKS.md` | How the logic was found, and the rules |
 | `docs/research/` | Raw probe inputs and outputs from the reference (`hindi/` for the Hindi fonts) |
 | `tools/align.py` | Helper used to line up probe output |
