@@ -107,7 +107,7 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 .chip-select:disabled { cursor: default; color: var(--ink-48); background-image: none; padding-right: 16px; }
 .card textarea {
   flex: 1; border: 0; outline: none; resize: vertical; width: 100%;
-  min-height: max(480px, calc(100vh - 360px));
+  min-height: max(420px, calc(100vh - 250px));
   padding: 20px 24px; font-size: 26px; line-height: 1.6; letter-spacing: 0; color: var(--ink); background: transparent;
 }
 .card textarea::placeholder { color: var(--ink-48); font-family: var(--font-text); font-size: 17px; }
