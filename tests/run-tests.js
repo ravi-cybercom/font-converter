@@ -63,5 +63,11 @@ Object.keys(fonts).forEach(function (id) {
   });
 });
 
+// Anusvara typed before the vowel sign (as in text copied from PDFs): શ + ં + ુ must give શું.
+[['sulekh', '\u00d7\u00ef\u00e7', 'શું'], ['sulekh', '\u00c0\u00ef\u00e7', 'છું'], ['sulekh', '\u00c9\u00d2\u00ef\u00e7', 'થયું'],
+ ['sulekh', '\u00be\u00c7\u00ef\u00e7\u00bb', 'ઘણુંક']].forEach(function (t) {
+  check(t[0] + ' anusvara before vowel sign ' + t[2], conv.toUnicode(t[1], fonts[t[0]]), t[2]);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

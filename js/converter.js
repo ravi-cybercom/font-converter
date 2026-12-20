@@ -202,6 +202,10 @@
              .replace(/\u0A85\u0ACC/g, '\u0A94')  // ઔ
              .replace(/\u0A85\u0AC9/g, '\u0A91')  // ઑ
              .replace(/\u0A85\u0AC5/g, '\u0A8D'); // ઍ
+    // Text typed or copied from a PDF can hold the anusvara (or candrabindu) code
+    // before the vowel sign's code, as in શ + ં + ુ for શું. Unicode keeps the vowel
+    // sign first, so move the anusvara after it (otherwise it shows a dotted circle).
+    out = out.replace(/([\u0A81\u0A82]+)([\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB\u0ACC\u0AE2\u0AE3]+)/g, '$2$1');
     (font.merges || []).forEach(function (m) { out = out.split(m[0]).join(m[1]); });
     // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.
     out = out.replace(/(^|[^\u0A81-\u0AFF\u200C\u200D])\u0A83/g, '$1:');
