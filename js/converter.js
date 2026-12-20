@@ -184,11 +184,12 @@
              .replace(new RegExp(P_RI, 'g'), 'ર્િ').replace(new RegExp(P_RIA, 'g'), 'ર્િં');
 
     // Reph glyph comes after the cluster and its vowel signs: ર્ goes before the cluster.
-    var rephRe = new RegExp('(' + CLUSTER + ')((?:' + MATRA + '|' + MOD + ')*)' + P_REPH);
+    // All rephs are moved in one pass (a pass per reph made long text slow).
+    var rephRe = new RegExp('(' + CLUSTER + ')((?:' + MATRA + '|' + MOD + ')*)' + P_REPH, 'g');
     var guard = 0;
-    while (out.indexOf(P_REPH) !== -1 && guard++ < 10000) {
+    while (out.indexOf(P_REPH) !== -1 && guard++ < 100) {
       var next = out.replace(rephRe, function (m, cluster, signs) { return 'ર્' + cluster + signs; });
-      if (next === out) { out = out.replace(P_REPH, 'ર્'); } else out = next;
+      if (next === out) { out = out.replace(new RegExp(P_REPH, 'g'), 'ર્'); } else out = next;
     }
 
     // Independent vowels typed as અ + sign.

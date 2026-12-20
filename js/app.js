@@ -95,13 +95,39 @@
     });
   });
 
+  // Shows a spinner on the button while the text converts. The work starts after
+  // the browser has drawn the spinner, so it shows even for very long text.
+  function busy(btn, work) {
+    if (btn.classList.contains('busy')) return;
+    var buttons = document.querySelectorAll('#toUnicode, #toLegacy, #pdfConvert');
+    Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
+    btn.classList.add('busy');
+    btn.setAttribute('aria-busy', 'true');
+    var done = function () {
+      btn.classList.remove('busy');
+      btn.removeAttribute('aria-busy');
+      Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
+    };
+    (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+      setTimeout(function () {
+        try { work(); } finally { done(); }
+      }, 0);
+    });
+  }
+
   document.getElementById('toUnicode').addEventListener('click', function () {
-    unicode.value = conv.toUnicode(legacy.value, fonts[sel.value]);
-    count(unicode, 'unicodeCount');
+    var btn = this;
+    busy(btn, function () {
+      unicode.value = conv.toUnicode(legacy.value, fonts[sel.value]);
+      count(unicode, 'unicodeCount');
+    });
   });
   document.getElementById('toLegacy').addEventListener('click', function () {
-    legacy.value = conv.toLegacy(unicode.value, fonts[sel.value]);
-    count(legacy, 'legacyCount');
+    var btn = this;
+    busy(btn, function () {
+      legacy.value = conv.toLegacy(unicode.value, fonts[sel.value]);
+      count(legacy, 'legacyCount');
+    });
   });
   legacy.addEventListener('input', function () { count(legacy, 'legacyCount'); });
   unicode.addEventListener('input', function () { count(unicode, 'unicodeCount'); });
@@ -129,12 +155,14 @@
       return families[id] ? families[id].map(function (f) { return '"' + f + '"'; }).join(', ') + ', serif' : '';
     },
     openInConverter: function (text, fontId, convert) {
-      var next = fonts[fontId] && fonts[fontId].lang === 'hi' ? 'hi' : 'gu';
-      setLang(next, fontId);
-      legacy.value = text;
-      unicode.value = convert ? convert(fonts[sel.value], conv) : conv.toUnicode(text, fonts[sel.value]);
-      count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
-      window.scrollTo(0, 0);
+      busy(document.getElementById('pdfConvert'), function () {
+        var next = fonts[fontId] && fonts[fontId].lang === 'hi' ? 'hi' : 'gu';
+        setLang(next, fontId);
+        legacy.value = text;
+        unicode.value = convert ? convert(fonts[sel.value], conv) : conv.toUnicode(text, fonts[sel.value]);
+        count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
+        window.scrollTo(0, 0);
+      });
     }
   };
 

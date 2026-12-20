@@ -187,6 +187,18 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .dd-option[aria-selected="true"] .dd-check { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .dd-list { animation: none; } .dd-chevron { transition: none; } }
 
+/* Busy button: a spinner while the text converts */
+.pill { position: relative; }
+.pill.busy { color: transparent !important; pointer-events: none; }
+.pill.busy::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border-radius: 50%; border: 2px solid currentColor; border-color: #fff #fff rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.3);
+  animation: spin 0.7s linear infinite;
+}
+.pill-ghost.busy::after { border-color: var(--primary) var(--primary) rgba(0, 102, 204, 0.25) rgba(0, 102, 204, 0.25); }
+.pill:disabled { cursor: default; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* PDF tab */
 .pdf-workspace { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
 .pdf-bar { transition: border-color 0.15s ease, background 0.15s ease; }
