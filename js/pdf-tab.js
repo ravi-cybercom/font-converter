@@ -164,9 +164,28 @@
         var hasOld = Object.keys(fontNames).some(function (nm) { return fontFor(nm); });
         if (!hasOld) marked = marked.replace(/[\uE000\uE001]/g, '');
         task.destroy();
+        marked = spaceDandas(marked, guessFont(fontNames));
         return { text: marked.replace(/[\uE000\uE001]/g, ''), marked: marked, pages: pages.length, fonts: fontNames };
       });
     });
+  }
+
+  // The danda (।) as each old font stores it.
+  var DANDA_CODE = {
+    'sulekh': 'ó', 'hi-sulekh': 'ó', 'bharti-gopika': '>', 'gopika-two': '>',
+    'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J'
+  };
+
+  // PDFs place the verse marks ।। a little closer or further from the word
+  // before them, so some lines came out with a space and some without. Every ।।
+  // that ends a line or comes just before a verse number now gets one space
+  // before it, in Unicode text and in the old font's own code alike. The marks
+  // after a verse number (।।४३।।) are left joined to it.
+  function spaceDandas(text, fontId) {
+    var d = '\u0964\u0965' + (DANDA_CODE[fontId] ? DANDA_CODE[fontId].replace(/[\\\]^-]/g, '\\$&') : '');
+    var digits = '0-9\u0966-\u096F\u0AE6-\u0AEF';
+    var re = new RegExp('([^\\s\uE000\uE001' + d + digits + '])([\uE000\uE001]*)((?:[' + d + '][\uE000\uE001]*)+)(?=$|[' + digits + '])', 'gm');
+    return text.replace(re, '$1 $2$3');
   }
 
   // Picks the converter font used for the most characters.
@@ -187,7 +206,7 @@
     }).join('');
   }
 
-  var api = { readPdf: readPdf, convertMarked: convertMarked, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
+  var api = { readPdf: readPdf, convertMarked: convertMarked, spaceDandas: spaceDandas, pageText: pageText, cleanText: cleanText, fontFor: fontFor, guessFont: guessFont };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   window.GCPdf = api;
 

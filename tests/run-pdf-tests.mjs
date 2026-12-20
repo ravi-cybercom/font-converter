@@ -27,5 +27,18 @@ for (const c of cases) {
   const ok = id === c.font && res.pages === c.pages && out === c.expect;
   if (ok) pass++; else { fail++; console.log('FAIL', c.file, id, res.pages, JSON.stringify(out)); }
 }
+// The verse marks get one space before them on every line, whatever the PDF's spacing.
+const dandaCases = [
+  ['गन लेके साथ।।', null, 'गन लेके साथ ।।'],
+  ['दिव्य रूप।।४३।।', null, 'दिव्य रूप ।।४३।।'],
+  ['करुनानिकेत ।।', null, 'करुनानिकेत ।।'],
+  ['एक। दो', null, 'एक। दो'],
+  ['ÐâÓÈóó\nÐâÓÈóó43óó', 'hi-sulekh', 'ÐâÓÈ óó\nÐâÓÈ óó43óó'],
+  ['\uE000रूप\uE001\uE000।।\uE001', null, '\uE000रूप \uE001\uE000।।\uE001']
+];
+for (const [inp, id, want] of dandaCases) {
+  const got = P.spaceDandas(inp, id);
+  if (got === want) pass++; else { fail++; console.log('FAIL danda', JSON.stringify(inp), JSON.stringify(got)); }
+}
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

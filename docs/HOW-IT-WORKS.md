@@ -205,3 +205,9 @@ converter font, by the text it covers most. Text in an ordinary font such as
 Arial is marked, and the Convert button leaves it as it is, so English words and
 numbers in the PDF stay readable. If the text box is edited, the whole text is
 converted with the font picked in the box.
+* PDFs place the verse marks (।।) at slightly different distances from the
+  word before them, so the copied text used to have a space on some lines and
+  none on others. The PDF tab now puts exactly one space before every ।। that
+  ends a line or comes just before a verse number (`साथ ।।`, `रूप ।।४३।।`).
+  The marks after a verse number stay joined to it.
+
