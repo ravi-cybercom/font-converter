@@ -4,101 +4,111 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gujarati and Hindi Font Converter – Sulekh, Bhasha Bharti, Shree to Unicode</title>
-  <meta name="claude:search" content="A two-box Gujarati and Hindi font converter with a tab for each language. Paste Sulekh, Bhasha Bharti (Bharti Gopika, Gopika Two, B Bharati Sangam Two) or Shree (Shree Guj 768, Shree Dev 0714) text on the left or Unicode on the right and press an arrow to convert. Orange headed text panes with a font picker, copy and clear buttons. Also called a Unicode converter or legacy font converter.">
+  <meta name="claude:search" content="A Gujarati and Hindi font converter with a language switch in a thin black top bar. Two large white rounded text cards side by side: legacy font text (Sulekh, Bhasha Bharti: Bharti Gopika, Gopika Two, B Bharati Sangam Two; Shree: Shree Guj 768, Shree Dev 0714) on the left, Unicode on the right, with blue pill convert buttons between them. Also called a Unicode converter or legacy font converter.">
   <meta name="description" content="Convert Gujarati (Sulekh, Bharti Gopika, Gopika Two, Shree Guj 768) and Hindi (Sulekh, B Bharati Sangam Two, Shree Dev 0714) text to Unicode and back. Runs in your browser, no limits.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap">
-      <span class="brand">ગુ हि Font Converter</span>
+  <header class="global-nav">
+    <div class="nav-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">ગ</span>Font Converter</span>
       <nav class="tabs" role="tablist" aria-label="Language">
         <button type="button" role="tab" class="tab" data-lang="gu" id="tab-gu">ગુજરાતી Gujarati</button>
         <button type="button" role="tab" class="tab" data-lang="hi" id="tab-hi">हिन्दी Hindi</button>
       </nav>
+      <a class="nav-link" href="#help">Help</a>
     </div>
   </header>
 
-  <main class="wrap">
-    <h1 id="title">Sulekh to Unicode Converter</h1>
-    <p class="lead">
-      Paste non Unicode text in the left box or Unicode text in the right box, then press the arrow for the
-      direction you want. Everything runs in your browser: no character limit, no attempt limit, and your text never
-      leaves your computer.
-    </p>
+  <div class="sub-nav">
+    <div class="sub-inner">
+      <span class="sub-title"><span class="lang-name">Gujarati</span> converter</span>
+      <span class="sub-hint">No limits · Nothing leaves your browser</span>
+    </div>
+  </div>
 
-    <section class="converter" aria-label="Converter">
-      <div class="pane">
-        <div class="pane-head">
-          <label for="legacyFont" class="lang-name">Gujarati</label>
-          <select id="legacyFont"></select>
-          <span>text</span>
+  <main>
+    <section class="hero">
+      <h1 id="title">Sulekh to Unicode Converter</h1>
+      <p class="lead">Old font text in, Unicode out. And back again.</p>
+    </section>
+
+    <section class="workspace" aria-label="Converter">
+      <div class="card">
+        <div class="card-head">
+          <label for="legacyFont" class="card-label"><span class="lang-name">Gujarati</span> font</label>
+          <select id="legacyFont" class="chip-select"></select>
         </div>
-        <textarea id="legacy" class="legacy-text" spellcheck="false" placeholder="Paste your text here"></textarea>
-        <div class="pane-foot">
-          <span id="legacyCount">0 characters</span>
+        <textarea id="legacy" class="legacy-text" spellcheck="false" placeholder="Paste text typed in the old font here"></textarea>
+        <div class="card-foot">
+          <span id="legacyCount" class="count">0 characters</span>
           <span class="tools">
-            <button type="button" data-copy="legacy">Copy</button>
-            <button type="button" data-clear="legacy">Clear</button>
+            <button type="button" class="capsule" data-copy="legacy">Copy</button>
+            <button type="button" class="capsule" data-clear="legacy">Clear</button>
           </span>
         </div>
       </div>
 
       <div class="actions">
-        <button type="button" id="toUnicode" class="arrow" title="Convert to Unicode">---&gt;</button>
-        <button type="button" id="toLegacy" class="arrow" title="Convert to the selected font">&lt;---</button>
+        <button type="button" id="toUnicode" class="pill pill-primary" title="Convert to Unicode">To Unicode <span aria-hidden="true">→</span></button>
+        <button type="button" id="toLegacy" class="pill pill-ghost" title="Convert to the selected font"><span aria-hidden="true">←</span> To font</button>
       </div>
 
-      <div class="pane">
-        <div class="pane-head">
-          <label for="unicodeLabel" class="lang-name">Gujarati</label>
-          <select id="unicodeLabel" disabled><option>Unicode</option></select>
-          <span>text</span>
+      <div class="card">
+        <div class="card-head">
+          <label for="unicodeLabel" class="card-label"><span class="lang-name">Gujarati</span> Unicode</label>
+          <select id="unicodeLabel" class="chip-select" disabled><option>Unicode</option></select>
         </div>
-        <textarea id="unicode" class="unicode-text" spellcheck="false" placeholder="Paste your text here" lang="gu"></textarea>
-        <div class="pane-foot">
-          <span id="unicodeCount">0 characters</span>
+        <textarea id="unicode" class="unicode-text" spellcheck="false" placeholder="Paste Unicode text here" lang="gu"></textarea>
+        <div class="card-foot">
+          <span id="unicodeCount" class="count">0 characters</span>
           <span class="tools">
-            <button type="button" data-copy="unicode">Copy</button>
-            <button type="button" data-clear="unicode">Clear</button>
+            <button type="button" class="capsule" data-copy="unicode">Copy</button>
+            <button type="button" class="capsule" data-clear="unicode">Clear</button>
           </span>
         </div>
       </div>
     </section>
 
-    <section class="font-preview">
-      <h2>See the left box in the real font</h2>
-      <p>
-        The left box shows Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh text in those fonts. For the other fonts, the
-        left box uses the font if it is installed on your computer, or you can load your own copy of the font
-        file here; it stays in your browser.
-      </p>
-      <label class="file">
-        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
-        <span>Choose a font file…</span>
-      </label>
-      <span id="fontStatus" class="muted"></span>
+    <section class="tile tile-parchment">
+      <div class="tile-inner narrow">
+        <h2>See the left box in the real font</h2>
+        <p>
+          The left box shows Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh text in those fonts. For the other fonts,
+          the left box uses the font if it is installed on your computer, or you can load your own copy of the font
+          file here; it stays in your browser.
+        </p>
+        <label class="pill pill-ghost file">
+          <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+          <span>Choose a font file</span>
+        </label>
+        <span id="fontStatus" class="muted"></span>
+      </div>
     </section>
 
-    <section class="info">
-      <h2>Supported fonts</h2>
-      <ul>
-        <li>Gujarati: <strong>Sulekh</strong>, <strong>Bharti Gopika</strong> and <strong>Gopika Two</strong> (Bhasha Bharti), <strong>Shree Guj 768</strong> (Shree Lipi) ⇄ Unicode</li>
-        <li>Hindi: <strong>Sulekh</strong>, <strong>B Bharati Sangam Two</strong> (Bhasha Bharti), <strong>Shree Dev 0714</strong> (Shree Lipi, version 1) ⇄ Unicode</li>
-      </ul>
-      <h2>Frequently asked questions</h2>
-      <dl>
-        <dt>Why does the left box show English letters?</dt>
-        <dd>Non Unicode fonts store Gujarati and Hindi letters in English key positions. Without the font installed you see those keys.</dd>
-        <dt>Is my text sent anywhere?</dt>
-        <dd>No. The conversion code runs on this page, in your browser.</dd>
-        <dt>How was the conversion built?</dt>
-        <dd>See <a href="docs/HOW-IT-WORKS.md">How it works</a> for the character tables and the rules for each font.</dd>
-      </dl>
+    <section class="tile tile-dark" id="help">
+      <div class="tile-inner narrow">
+        <h2>Supported fonts</h2>
+        <ul class="font-list">
+          <li><strong>Gujarati</strong> Sulekh, Bharti Gopika and Gopika Two (Bhasha Bharti), Shree Guj 768 (Shree Lipi)</li>
+          <li><strong>Hindi</strong> Sulekh, B Bharati Sangam Two (Bhasha Bharti), Shree Dev 0714 version 1 (Shree Lipi)</li>
+        </ul>
+        <h2>Questions</h2>
+        <dl>
+          <dt>Why does the left box show English letters?</dt>
+          <dd>Non Unicode fonts store Gujarati and Hindi letters in English key positions. Without the font you see those keys.</dd>
+          <dt>Is my text sent anywhere?</dt>
+          <dd>No. The conversion code runs on this page, in your browser.</dd>
+          <dt>How was the conversion built?</dt>
+          <dd>See <a href="docs/HOW-IT-WORKS.md">How it works</a> for the character tables and the rules for each font.</dd>
+        </dl>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap foot">Gujarati and Hindi Font Converter</footer>
+  <footer class="footer">
+    <div class="tile-inner">Gujarati and Hindi Font Converter</div>
+  </footer>
 
   <script src="js/fonts/sulekh.js"></script>
   <script src="js/fonts/bharti-gopika.js"></script>
