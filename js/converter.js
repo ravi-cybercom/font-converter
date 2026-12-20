@@ -206,6 +206,8 @@
     // Text typed or copied from a PDF can hold the anusvara (or candrabindu) code
     // before the vowel sign's code, as in શ + ં + ુ for શું. Unicode keeps the vowel
     // sign first, so move the anusvara after it (otherwise it shows a dotted circle).
+    // The same happens with the ra sign: ગ + ં + ્ર must become ગ્રં (as in ગ્રંથ).
+    out = out.replace(/([\u0A81\u0A82]+)(\u0ACD\u0AB0)/g, '$2$1');
     out = out.replace(/([\u0A81\u0A82]+)([\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB\u0ACC\u0AE2\u0AE3]+)/g, '$2$1');
     (font.merges || []).forEach(function (m) { out = out.split(m[0]).join(m[1]); });
     // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.

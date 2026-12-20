@@ -176,6 +176,11 @@ differently:
   converter then reads that back as ज़दिंगी. This converter puts the i sign
   before the letter (``iÁ`Ê½ä``), which is how the font draws it and reads back
   correctly. This was checked on all three Hindi fonts.
+* Sulekh, font → Unicode: the reference turns the hyphen `-` into a long dash
+  `—`. This converter keeps it a hyphen, at the project owner's request.
+* Font → Unicode: when the anusvara code comes before a vowel sign or the ra
+  sign in the font text (as in some typed text and PDFs, for example શ + ં + ુ
+  or ગ + ં + ્ર), the anusvara is moved after them so શું and ગ્રંથ come out right.
 
 ## Tests
 
