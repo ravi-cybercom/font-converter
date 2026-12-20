@@ -140,6 +140,8 @@
              .replace(/\u0A85\u0ACC/g, '\u0A94')  // ઔ
              .replace(/\u0A85\u0AC9/g, '\u0A91')  // ઑ
              .replace(/\u0A85\u0AC5/g, '\u0A8D'); // ઍ
+    // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.
+    out = out.replace(/(^|[^\u0A81-\u0AFF\u200C\u200D])\u0A83/g, '$1:');
     return out;
   }
 
