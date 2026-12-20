@@ -1,39 +1,25 @@
-# Gujarati and Hindi Font Converter
+# Font Converter
 
-Converts non Unicode fonts into Unicode text, and Unicode back into those fonts:
+A small browser page that converts text between older non Unicode fonts and
+Unicode, in both directions, for Gujarati and Hindi.
 
-* **Gujarati** tab: Sulekh, Bharti Gopika and Gopika Two (Bhasha Bharti), Shree Guj 768 (Shree Lipi)
-* **Hindi** tab: Sulekh, B Bharati Sangam Two (Bhasha Bharti), Shree Dev 0714 version 1 (Shree Lipi)
-
-Pick the language tab and the font, paste the non Unicode text into the left box
-or Unicode text into the right box, and press the arrow for the direction you want.
-
-* Runs entirely in the browser: no server, no character limit, no attempt limit.
-* Output matches pramukhfontconverter.com for all six fonts on the texts it was
-  checked with (see `docs/HOW-IT-WORKS.md` for the one deliberate difference).
+Pick the language tab and the font, paste text into the left box (old font) or
+the right box (Unicode), and press the arrow for the direction you want. It
+runs entirely in the browser, with no server.
 
 ## Use it
 
 Open `index.html` in a browser, or serve the folder with any static host
 (GitHub Pages works as is). A font can be pre-selected with a link such as
-`index.html#shree-guj-768` or `index.html#hi-shree-dev-0714`, and
-`index.html#hindi` opens the Hindi tab.
-
-The left box shows Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh text in those fonts,
-loaded from `fonts/` (the font files belong to their makers, Sulekh Softwares and
-Oasis Systems). For the other fonts, the left box uses the font if it is
-installed on the computer.
+`index.html#<font-id>`, and `index.html#hindi` opens the Hindi tab.
 
 ## Use the engine in code
 
 ```js
 const conv = require('./js/converter.js');
-const shree = require('./js/fonts/shree-guj-768.js');
-conv.toLegacy('ગુજરાત', shree);  // 'NySfps'
-conv.toUnicode('NySfps', shree); // 'ગુજરાત'
-
-const shreeDev = require('./js/fonts/hi-shree-dev-0714.js');
-conv.toLegacy('भारत', shreeDev);  // '^maV'
+const font = require('./js/fonts/<font-id>.js');
+const legacy = conv.toLegacy(unicodeText, font);
+const back = conv.toUnicode(legacy, font);
 ```
 
 ## Project layout
@@ -43,12 +29,10 @@ conv.toLegacy('भारत', shreeDev);  // '^maV'
 | `index.html`, `css/`, `js/app.js` | The converter page |
 | `js/converter.js` | Conversion engine (both directions) |
 | `js/fonts/*.js` | Character tables and choices for each font |
-| `tests/` | Checks against the reference converter's observed output |
-| `fonts/` | Sulekh, Bharti Gopika, Gopika Two and Hindi Sulekh font files for the left box, and a Gujarati and Hindi Unicode font (Bhujmandir Hari) for the right box |
-| `docs/HOW-IT-WORKS.md` | How the logic was found, and the rules |
-| `docs/research/` | Raw probe inputs and outputs from the reference (`hindi/` for the Hindi fonts) |
-| `tools/align.py` | Helper used to line up probe output |
-| `tools/write-font.py` | Writes a `js/fonts/*.js` file from a JSON font description |
+| `fonts/` | Font files used to display the two boxes (they belong to their makers) |
+| `tests/` | Automated checks |
+| `docs/` | Notes on how the conversion rules work |
+| `tools/` | Helper scripts |
 
 ## Tests
 
