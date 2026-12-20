@@ -69,5 +69,18 @@ Object.keys(fonts).forEach(function (id) {
   check(t[0] + ' anusvara before vowel sign ' + t[2], conv.toUnicode(t[1], fonts[t[0]]), t[2]);
 });
 
+// Hindi Sulekh draws a space into its danda glyph, so the Unicode side gets a real
+// space before । and ।। after a word, and To Font takes it out again.
+[
+  ['ãÕËâÒó', 'विधाय ।'],
+  ['ÌÑâãÑóó', 'नमामि ।।'],
+  ['RÍóó43óó', 'रूप ।।४३।।'],
+  ['ÐâÓÈ óó', 'भारत ।।']
+].forEach(function (t) {
+  check('hi-sulekh danda space ' + t[1], conv.toUnicode(t[0], fonts['hi-sulekh']), t[1]);
+});
+check('hi-sulekh danda space back', conv.toLegacy('विधाय ।\nनमामि ।।', fonts['hi-sulekh']), 'ãÕËâÒó\nÌÑâãÑóó');
+check('sulekh danda unchanged', conv.toUnicode('ÌÌó', fonts['sulekh']), 'નન।');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

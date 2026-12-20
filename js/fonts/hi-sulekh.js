@@ -9,6 +9,7 @@
     "name": "Sulekh",
     "lang": "hi",
     "script": "devanagari",
+    "spaceBeforeDanda": true,
     "prefer": {
       "ि": "ã",
       "ु": "u",

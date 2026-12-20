@@ -182,6 +182,12 @@ differently:
   sign in the font text (as in some typed text and PDFs, for example શ + ં + ુ
   or ગ + ં + ્ર), the anusvara is moved after them so શું and ગ્રંથ come out right.
 
+* Hindi Sulekh draws a space into the left side of its danda glyph, so in that
+  font a word and its । look apart although the text has no space. This
+  converter puts a real space before । and ।। after a word when converting
+  Hindi Sulekh to Unicode (`विधाय ।`, `नमामि ।।`), and removes it again when
+  converting back. The reference keeps them joined (`विधाय।`).
+
 ## Tests
 
 `node tests/run-tests.js` checks the engine against every output observed on the

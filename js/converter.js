@@ -136,7 +136,19 @@
 
   /* ---------------- Legacy -> Unicode ---------------- */
 
+  // Some old fonts draw a space into the left side of the danda glyph, so a
+  // word and its । look apart even though the text has no space there. For
+  // those fonts (marked spaceBeforeDanda) the Unicode text gets a real space
+  // before each । or ।। that follows a letter, and To Font takes it out again.
+  var DANDA_AFTER_LETTER = /([^\s0-9\u0966-\u096F\u0AE6-\u0AEF\u0964\u0965\u0AE4\u0AE5])([\u0964\u0965\u0AE4\u0AE5]+)/g;
+  var SPACE_BEFORE_DANDA = /([^\s0-9\u0966-\u096F\u0AE6-\u0AEF\u0964\u0965])[ \u00A0]([\u0964\u0965]+)/g;
+
   function toUnicode(text, font) {
+    var res = toUnicodeRaw(text, font);
+    return font && font.spaceBeforeDanda ? res.replace(DANDA_AFTER_LETTER, '$1 $2') : res;
+  }
+
+  function toUnicodeRaw(text, font) {
     var p = prepare(font);
     font = p.font;
     var out = '';
@@ -287,6 +299,7 @@
     var f = p.font;
     var result = '';
     text = text.normalize ? text.normalize('NFC') : text;
+    if (font && font.spaceBeforeDanda) text = text.replace(SPACE_BEFORE_DANDA, '$1$2');
     if (p.dev) text = shiftUp(text);
     // ZWNJ / ZWJ only shape the Unicode rendering; legacy fonts have no use for them.
     text = text.replace(/[\u200C\u200D]/g, '');
