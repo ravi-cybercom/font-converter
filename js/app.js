@@ -9,9 +9,9 @@
 
   // Font family names the legacy fonts install under, tried in order.
   var families = {
-    'sulekh': ['Sulekh', 'Guj_Simple_Normal_SULEKH', 'SULEKH'],
-    'bharti-gopika': ['Bharti Gopika', 'BhartiGopika', 'Gopika'],
-    'gopika-two': ['Gopika Two', 'GopikaTwo', 'Gopika2'],
+    'sulekh': ['GC Sulekh', 'Sulekh', 'Guj_Regular_Bold_SULEKH', 'Guj_Simple_Normal_SULEKH', 'SULEKH'],
+    'bharti-gopika': ['GC Bharti Gopika', 'Bharti Gopika', 'B Bharati AmarTwo', 'BhartiGopika', 'Gopika'],
+    'gopika-two': ['GC Gopika Two', 'Gopika Two', 'GopikaTwo', 'Gopika2'],
     'shree-guj-768': ['Shree-Guj-0768', 'SHREE_GUJ_OTF_0768', 'Shree Guj 768', 'Shree768'],
     'hi-sulekh': ['Sulekh', 'SULEKH', 'Hindi Sulekh'],
     'hi-bharati-sangam-two': ['B Bharati Sangam Two', 'BBharatiSangamTwo', 'Bharati Sangam Two'],

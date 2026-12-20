@@ -84,15 +84,30 @@ then ં / ઁ / ઃ. For each syllable:
 ## Gopika Two
 
 Gopika Two was added after the demo conversions were used up, so it was not
-probed on the reference. An open-source Gopika Two table
-([GopikaTwo2Unicode](https://github.com/joelkurian/gopikatwo2unicode)) was
-compared, code by code, with our Bharti Gopika table: 110 of its 116 codes give
-the same letter, and the other 6 are rare codes (a halant written without the
-joiner mark, the reph, and three that table reads differently). So
-`js/fonts/gopika-two.js` uses the Bharti Gopika table, which was checked against
-the reference. The reference lists Gopika Two version 1 and version 2; how the
-two versions differ has not been checked yet. No code was copied from that
-project.
+probed on the reference. Its table was built from the Gopika Two font file: every
+code was drawn in Gopika Two and in a font with the Bharti Gopika layout, side by
+side, and compared. The layout is the Bharti Gopika one (which was checked
+against the reference), with these differences:
+
+| Code | Bharti Gopika | Gopika Two |
+|---|---|---|
+| `k` | ા stem | ં |
+| `t` | ં | ા stem |
+| `Œ` | ત | દ |
+| `‚` | સ | ત |
+| `Ë` | દ | સ |
+| `¶` | (nothing) | ય |
+
+So in Gopika Two કા is `ft`, કં is `fk` and કો is `ftu`. Converted text drawn in
+the Gopika Two font reads correctly. The reference lists Gopika Two version 1 and
+version 2; how the two versions differ has not been checked yet.
+
+## Showing the left box in the font
+
+`css/style.css` loads `fonts/Sulekh_Gujarati.ttf`, `fonts/Bharti_Gopika_Gujarati.ttf`
+and `fonts/Gopika_Two.ttf` for those three fonts. The font files are not part of
+this repository. If a file is missing, the page falls back to a copy of the font
+installed on the computer, or to one loaded with the file picker on the page.
 
 ## Hindi
 

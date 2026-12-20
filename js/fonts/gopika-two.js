@@ -1,6 +1,6 @@
 /* Font data for Gopika Two.
- * Gopika Two uses the same code layout as Bharti Gopika: an open-source Gopika Two table (github.com/joelkurian/gopikatwo2unicode) agrees with the Bharti Gopika table on 110 of 116 codes, and the rest differ only in how those notes read rare codes.
- * So this file uses the Bharti Gopika table, which was checked against Pramukh Font Converter. Pramukh lists Gopika Two version 1 and version 2; how they differ is not checked yet.
+ * Built from the Gopika Two font file itself: every code was drawn in Gopika Two and in a font with the Bharti Gopika layout and the two compared.
+ * The layout is the Bharti Gopika one (checked against Pramukh Font Converter) with these differences: k is the anusvara and t the ા stem (swapped), Œ is દ, ‚ is ત, Ë is સ, ¶ is ય.
  * See docs/HOW-IT-WORKS.md.
  * l2u: legacy code point -> Unicode. '@REPH' marks the post-base reph glyph; '@REPH+X' a reph combined with X.
  */
@@ -21,29 +21,34 @@
       "ક્ય": "õâ",
       "્ર": "ú",
       "’": "’",
-      "-": "-"
+      "-": "-",
+      "ં": "k",
+      "ા": "t",
+      "ય": "Þ"
     },
     "raRound": "Ù",
-    "stem": "k",
+    "stem": "t",
     "halant": "T",
     "matraSeq": {
-      "ો": "ku",
-      "ૌ": "ki",
-      "ૉ": "kì"
+      "ો": "tu",
+      "ૌ": "ti",
+      "ૉ": "tì"
     },
     "vowels": {
-      "આ": "yk",
+      "આ": "yt",
       "એ": "yu",
       "ઐ": "yi",
-      "ઓ": "yku",
-      "ઔ": "yki",
-      "ઑ": "ykì",
+      "ઓ": "ytu",
+      "ઔ": "yti",
+      "ઑ": "ytì",
       "ઍ": "yì"
     },
     "exclude": [
       "†",
       "š",
-      "Ž"
+      "Ž",
+      "±",
+      "`"
     ],
     "digits": "ascii",
     "l2u": {
@@ -110,7 +115,7 @@
       "]": "ૃ",
       "^": "ફ્",
       "_": "",
-      "`": "’",
+      "`": "હ્લ",
       "a": "ટ્ઠ",
       "b": "હ્વ",
       "c": "ષ્ઠ",
@@ -121,7 +126,7 @@
       "h": "ર",
       "i": "ૈ",
       "j": "દ્ઘ",
-      "k": "ા",
+      "k": "ં",
       "l": "ઙ્મ",
       "m": "દ્બ",
       "n": "હ",
@@ -130,7 +135,7 @@
       "q": "ૂ",
       "r": "િ",
       "s": "જ",
-      "t": "ં",
+      "t": "ા",
       "u": "ે",
       "v": "દૃ",
       "w": "ુ",
@@ -157,12 +162,12 @@
       "®": "િં",
       "¯": "",
       "°": "",
-      "±": "",
+      "±": "ં",
       "²": "સ્ર્",
       "³": "હ્લ",
       "´": "હ્ર",
       "µ": "",
-      "¶": "",
+      "¶": "ય",
       "·": "",
       "¸": "ુ",
       "¹": "",
@@ -183,7 +188,7 @@
       "È": "દ્મ",
       "É": "ઋ",
       "Ê": "ઙ",
-      "Ë": "દ",
+      "Ë": "સ",
       "Ì": "હ્ય્",
       "Í": "ઝ",
       "Î": "ઘ્",
@@ -237,7 +242,7 @@
       "þ": "શ",
       "ÿ": "દ્ર",
       "€": "",
-      "‚": "સ",
+      "‚": "ત",
       "ƒ": "બ",
       "„": "ગ",
       "…": "પ",
@@ -247,7 +252,7 @@
       "‰": "્રૂ",
       "Š": "ર્િ",
       "‹": "ર્િં",
-      "Œ": "ત",
+      "Œ": "દ",
       "Ž": "થ",
       "‘": "‘",
       "’": "’",
