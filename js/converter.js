@@ -1,5 +1,5 @@
 /*
- * Gujarati legacy font <-> Unicode converter engine.
+ * Gujarati and Hindi legacy font <-> Unicode converter engine.
  *
  * Works with any font description in js/fonts/*.js. Each font gives:
  *   l2u      legacy code point -> Unicode text. '@REPH' is the post-base reph
@@ -17,6 +17,19 @@
  *   u2lExtra Unicode piece -> code used only for Unicode -> legacy
  *            (for example ઃ typed as the colon key).
  *
+ * Hindi fonts set "script": "devanagari": their text is shifted into the
+ * Gujarati block (same layout, 0x180 apart), converted, and shifted back.
+ * Extra options they use:
+ *   tail / tails  a glyph typed after a letter (the hook of क, the foot of ट);
+ *                 signs listed in `inner` are typed before it, `solo` signs only
+ *                 when they come straight after it, and `drop` removes it.
+ *   preNukta      code of a nukta glyph typed before its letter.
+ *   nuktaRound    nukta code used under ट ठ ड ढ.
+ *   signAfter     letter -> { sign: code } for a sign drawn differently after it.
+ *   deadFull      write a word-final dead letter as full letter + halant.
+ *   l2uSeq        code sequence -> Unicode, read before single codes.
+ *   merges        [from, to] replacements applied at the end of legacy -> Unicode.
+ *
  * The logic was written from scratch after studying how the reference
  * converter behaves; see docs/HOW-IT-WORKS.md.
  */
@@ -28,7 +41,7 @@
 
   var CONS = '[\u0A95-\u0AB9]\u0ABC?';
   var CLUSTER = '(?:' + CONS + '\u0ACD)*' + CONS;
-  var MATRA = '[\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB\u0ACC\u0AE2\u0AE3]';
+  var MATRA = '[\u0ABE-\u0ACC\u0AE2\u0AE3]';
   var MOD = '[\u0A81-\u0A83]';
 
   // Private-use placeholders used while reordering legacy text.
@@ -43,8 +56,39 @@
 
   var cache = {};
 
+  // Devanagari fonts run through the same rules: Devanagari text is shifted into
+  // the Gujarati block (same layout, 0x180 apart) and shifted back afterwards.
+  function shiftUp(s) {
+    // क़..य़ have no Gujarati twin: write them as letter + nukta first
+    s = s.replace(/[\u0958-\u095F]/g, function (c) { return c.normalize ? c.normalize('NFD') : c; });
+    return s.replace(/[\u0900-\u097F]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x180); });
+  }
+  function shiftDown(s) { return s.replace(/[\u0A80-\u0AFF]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x180); }); }
+  function shiftFont(font) {
+    var f = {}, k;
+    Object.keys(font).forEach(function (key) { f[key] = font[key]; });
+    f.l2u = {};
+    for (k in font.l2u) f.l2u[k] = shiftUp(font.l2u[k]);
+    if (font.signAfter) {
+      f.signAfter = {};
+      for (k in font.signAfter) {
+        f.signAfter[shiftUp(k)] = {};
+        for (var sk in font.signAfter[k]) f.signAfter[shiftUp(k)][shiftUp(sk)] = font.signAfter[k][sk];
+      }
+    }
+    ['prefer', 'vowels', 'matraSeq', 'u2lExtra'].forEach(function (name) {
+      if (!font[name]) return;
+      f[name] = {};
+      for (var key in font[name]) f[name][shiftUp(key)] = font[name][key];
+    });
+    if (font.l2uSeq) { f.l2uSeq = {}; for (k in font.l2uSeq) f.l2uSeq[k] = shiftUp(font.l2uSeq[k]); }
+    if (font.merges) f.merges = font.merges.map(function (m) { return [shiftUp(m[0]), shiftUp(m[1])]; });
+    return f;
+  }
+
   function prepare(font) {
     if (cache[font.id]) return cache[font.id];
+    if (font.script === 'devanagari') font = shiftFont(font);
     var l2u = font.l2u;
     var exclude = {};
     (font.exclude || []).forEach(function (c) { exclude[c] = 1; });
@@ -85,7 +129,7 @@
 
     var keys = Object.keys(rev).sort(function (a, b) { return b.length - a.length; });
     var maxLen = keys.length ? keys[0].length : 1;
-    var p = { font: font, decode: decode, rev: rev, pre: pre, reph: reph, rephCombo: rephCombo, maxLen: maxLen };
+    var p = { font: font, dev: font.script === 'devanagari', decode: decode, rev: rev, pre: pre, reph: reph, rephCombo: rephCombo, maxLen: maxLen };
     cache[font.id] = p;
     return p;
   }
@@ -94,12 +138,25 @@
 
   function toUnicode(text, font) {
     var p = prepare(font);
+    font = p.font;
     var out = '';
+    var seq = font.l2uSeq || {};
+    var seqKeys = Object.keys(seq).sort(function (a, b) { return b.length - a.length; });
     for (var i = 0; i < text.length; i++) {
+      var hit = null;
+      for (var s = 0; s < seqKeys.length; s++) {
+        if (text.substr(i, seqKeys[s].length) === seqKeys[s]) { hit = seqKeys[s]; break; }
+      }
+      if (hit) { out += seq[hit]; i += hit.length - 1; continue; }
       var ch = text[i];
+      if (font.preNukta && ch === font.preNukta) { out += '\uE005'; continue; }
       out += Object.prototype.hasOwnProperty.call(p.decode, ch) ? p.decode[ch] : ch;
     }
 
+    if (font.preNukta) {
+      // a nukta typed before its letter belongs after it
+      out = out.replace(new RegExp('\uE005([\u0A95-\u0AB9])', 'g'), '$1\u0ABC').replace(/\uE005/g, '\u0ABC');
+    }
     // A half form followed by a sign that starts with a halant (્ય, ્ર) needs one halant only.
     out = out.replace(/\u0ACD\u200C?\u0ACD/g, '\u0ACD');
     // A half form followed by the ા stem is the full letter.
@@ -140,9 +197,10 @@
              .replace(/\u0A85\u0ACC/g, '\u0A94')  // ઔ
              .replace(/\u0A85\u0AC9/g, '\u0A91')  // ઑ
              .replace(/\u0A85\u0AC5/g, '\u0A8D'); // ઍ
+    (font.merges || []).forEach(function (m) { out = out.split(m[0]).join(m[1]); });
     // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.
     out = out.replace(/(^|[^\u0A81-\u0AFF\u200C\u200D])\u0A83/g, '$1:');
-    return out;
+    return p.dev ? shiftDown(out) : out;
   }
 
   /* ---------------- Unicode -> Legacy ---------------- */
@@ -154,12 +212,22 @@
     '|([\\s\\S])', 'g');
 
   var IS_CONS = /[\u0A95-\u0AB9]/;
+  function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
   function encodePiece(p, s, out) {
     // Greedy longest match of s against the font's pieces. A conjunct that the
     // font only has as a half form is written as half form + ા stem.
     var f = p.font, i = 0;
     while (i < s.length) {
+      if (f.preNukta && IS_CONS.test(s[i]) && s[i + 1] === '\u0ABC') {
+        // the nukta glyph is typed before its letter
+        var sub = [];
+        encodePiece(p, s[i] + (s[i + 2] === '\u0ACD' && p.rev[s[i] + '\u0ACD'] !== undefined ? '\u0ACD' : ''), sub);
+        var used = sub.reduce(function (n, x) { return n + x[0].length; }, 0);
+        out.push([s[i] + '\u0ABC', f.preNukta + sub.map(function (x) { return x[1]; }).join('')]);
+        i += 2 + (used > 1 ? 1 : 0);
+        continue;
+      }
       var best = null;
       for (var L = Math.min(p.maxLen, s.length - i); L > 0; L--) {
         var piece = s.substr(i, L);
@@ -186,6 +254,11 @@
       if (best) {
         var code = best.code;
         if (best.piece === '\u0ACDર' && f.raRound && out.length && ROUND_BOTTOM[out[out.length - 1][0].slice(-1)]) code = f.raRound;
+        if (f.signAfter && out.length) {
+          var prevCh = out[out.length - 1][0].slice(-1);
+          if (f.signAfter[prevCh] && f.signAfter[prevCh][best.piece] !== undefined) code = f.signAfter[prevCh][best.piece];
+        }
+        if (best.piece === '\u0ABC' && f.nuktaRound && out.length && ROUND_BOTTOM[out[out.length - 1][0].slice(-1)]) code = f.nuktaRound;
         out.push([best.piece, code]); i += best.len; continue;
       }
       if (IS_CONS.test(ch) && p.rev[ch + '\u0ACD'] !== undefined) {
@@ -199,9 +272,10 @@
 
   function toLegacy(text, font) {
     var p = prepare(font);
-    var f = font;
+    var f = p.font;
     var result = '';
     text = text.normalize ? text.normalize('NFC') : text;
+    if (p.dev) text = shiftUp(text);
     // ZWNJ / ZWJ only shape the Unicode rendering; legacy fonts have no use for them.
     text = text.replace(/[\u200C\u200D]/g, '');
     SYL_RE.lastIndex = 0;
@@ -222,11 +296,20 @@
           else if (anus && p.pre['િં']) { preCode = p.pre['િં']; mods = mods.replace('ં', ''); }
           else preCode = p.pre['િ'] || '';
         }
-        encodePiece(p, cluster + (dead ? '\u0ACD' : '') + matras + mods, out);
+        if (dead && f.deadFull) {
+          // a word-final dead letter is written as the full letter + the halant sign
+          encodePiece(p, cluster + matras + mods, out);
+          out.push(['\u0ACD', f.halant || '\u0ACD']);
+        } else encodePiece(p, cluster + (dead ? '\u0ACD' : '') + matras + mods, out);
         if (hasReph) {
           var lastPiece = out.length ? out[out.length - 1][0] : '';
           if (out.length && p.rephCombo[lastPiece] !== undefined && /^[\u0A81-\u0A83\u0ABE-\u0ACC]+$/.test(lastPiece)) {
             out[out.length - 1] = [lastPiece, p.rephCombo[lastPiece]];
+          } else if (mods.indexOf('ં') !== -1 && p.rephCombo['ં'] !== undefined) {
+            // the anusvara rides on the reph glyph: split it off a fused sign such as ોં
+            out = [];
+            encodePiece(p, cluster + (dead ? '\u0ACD' : '') + matras + mods.replace('ં', ''), out);
+            out.push(['ર્ં', p.rephCombo['ં']]);
           } else out.push(['ર્', p.reph || '']);
         }
         result += preCode + out.map(function (x) { return x[1]; }).join('');
@@ -245,6 +328,22 @@
         result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
       }
     }
+    return placeTails(result, f);
+  }
+
+  // Some fonts draw the right-hand part of a letter (the hook of क, the foot of ट)
+  // as a separate glyph typed last: signs below or above the letter come before it.
+  function placeTails(result, f) {
+    var tails = f.tails || (f.tail ? [f.tail] : []);
+    tails.forEach(function (t) {
+      var code = esc(t.code);
+      if (t.solo && t.solo.length) {
+        // these signs move only when they come straight after the hook
+        result = result.replace(new RegExp(code + '(' + t.solo.map(esc).join('|') + ')', 'g'), '$1' + t.code);
+      }
+      result = result.replace(new RegExp(code + '((?:' + t.inner.map(esc).join('|') + ')+)', 'g'), '$1' + t.code);
+      if (t.drop && t.drop.length) result = result.replace(new RegExp(code + '(?=' + t.drop.map(esc).join('|') + ')', 'g'), '');
+    });
     return result;
   }
 

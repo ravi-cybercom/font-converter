@@ -5,9 +5,21 @@ var conv = require('../js/converter.js');
 var fonts = {
   'sulekh': require('../js/fonts/sulekh.js'),
   'bharti-gopika': require('../js/fonts/bharti-gopika.js'),
-  'shree-guj-768': require('../js/fonts/shree-guj-768.js')
+  'shree-guj-768': require('../js/fonts/shree-guj-768.js'),
+  'hi-sulekh': require('../js/fonts/hi-sulekh.js'),
+  'hi-bharati-sangam-two': require('../js/fonts/hi-bharati-sangam-two.js'),
+  'hi-shree-dev-0714': require('../js/fonts/hi-shree-dev-0714.js')
 };
 var fx = require(path.join(__dirname, 'fixtures.json'));
+var fxHi = require(path.join(__dirname, 'fixtures-hi.json'));
+['u2l', 'l2u', 'pairs', 'verify'].forEach(function (k) {
+  Object.keys(fxHi[k]).forEach(function (id) { fx[k][id] = fxHi[k][id]; });
+});
+// The reference keeps ':' as a colon when converting back, so a visarga typed as ':' does not round-trip.
+function colonBack(font, text) {
+  if (font.u2lExtra && (font.u2lExtra['ઃ'] || font.u2lExtra['ः'])) return text.replace(/[ઃः]/g, ':');
+  return text;
+}
 var pass = 0, fail = 0, verbose = process.argv.indexOf('-v') !== -1;
 
 function check(label, got, want) {
@@ -20,8 +32,7 @@ Object.keys(fonts).forEach(function (id) {
   var font = fonts[id];
   (fx.u2l[id] || []).forEach(function (pair) {
     check(id + ' U->L ' + pair[0], conv.toLegacy(pair[0], font), pair[1]);
-    // The reference keeps ':' as a colon when converting back, so ઃ does not round-trip.
-    var back = font.u2lExtra && font.u2lExtra['ઃ'] ? pair[0].replace(/ઃ/g, ':') : pair[0];
+    var back = colonBack(font, pair[0]);
     // and an explicit halant comes back with a zero-width non-joiner, as on the reference.
     check(id + ' L->U ' + pair[1], conv.toUnicode(pair[1], font).replace(/\u200C/g, ''), back);
   });
@@ -38,12 +49,15 @@ Object.keys(fonts).forEach(function (id) {
 });
 
 // Round trip: Unicode -> legacy -> Unicode gives the same text back.
-var corpus = require('fs').readFileSync(path.join(__dirname, 'corpus.txt'), 'utf8').split(/[\s,.]+/).filter(Boolean);
+function readCorpus(name) {
+  return require('fs').readFileSync(path.join(__dirname, name), 'utf8').normalize('NFC').split(/[\s,.]+/).filter(Boolean);
+}
+var corpora = { gu: readCorpus('corpus.txt'), hi: readCorpus('corpus-hi.txt') };
 Object.keys(fonts).forEach(function (id) {
   var font = fonts[id];
-  corpus.forEach(function (w) {
+  corpora[font.lang === 'hi' ? 'hi' : 'gu'].forEach(function (w) {
     var back = conv.toUnicode(conv.toLegacy(w, font), font).replace(/\u200C/g, '');
-    var want = font.u2lExtra && font.u2lExtra['ઃ'] ? w.replace(/ઃ/g, ':') : w;
+    var want = colonBack(font, w);
     check(id + ' round trip ' + w, back, want);
   });
 });

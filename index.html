@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gujarati Font Converter – Sulekh, Bharti Gopika, Shree to Unicode</title>
-  <meta name="claude:search" content="A two-box Gujarati font converter. Paste Sulekh, Bharti Gopika or Shree Guj 768 text on the left or Unicode Gujarati on the right and press an arrow to convert. Orange headed text panes with a font picker, copy and clear buttons. Also called a Gujarati Unicode converter or legacy font converter.">
-  <meta name="description" content="Convert Sulekh, Bharti Gopika and Shree Guj 768 Gujarati text to Unicode and back. Runs in your browser, no limits.">
+  <title>Gujarati and Hindi Font Converter – Sulekh, Bhasha Bharti, Shree to Unicode</title>
+  <meta name="claude:search" content="A two-box Gujarati and Hindi font converter with a tab for each language. Paste Sulekh, Bhasha Bharti (Bharti Gopika, B Bharati Sangam Two) or Shree (Shree Guj 768, Shree Dev 0714) text on the left or Unicode on the right and press an arrow to convert. Orange headed text panes with a font picker, copy and clear buttons. Also called a Unicode converter or legacy font converter.">
+  <meta name="description" content="Convert Gujarati (Sulekh, Bharti Gopika, Shree Guj 768) and Hindi (Sulekh, B Bharati Sangam Two, Shree Dev 0714) text to Unicode and back. Runs in your browser, no limits.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap">
-      <span class="brand">ગુ Gujarati Font Converter</span>
+      <span class="brand">ગુ हि Font Converter</span>
+      <nav class="tabs" role="tablist" aria-label="Language">
+        <button type="button" role="tab" class="tab" data-lang="gu" id="tab-gu">ગુજરાતી Gujarati</button>
+        <button type="button" role="tab" class="tab" data-lang="hi" id="tab-hi">हिन्दी Hindi</button>
+      </nav>
     </div>
   </header>
 
@@ -26,7 +30,7 @@
     <section class="converter" aria-label="Converter">
       <div class="pane">
         <div class="pane-head">
-          <label for="legacyFont">Gujarati</label>
+          <label for="legacyFont" class="lang-name">Gujarati</label>
           <select id="legacyFont"></select>
           <span>text</span>
         </div>
@@ -47,7 +51,7 @@
 
       <div class="pane">
         <div class="pane-head">
-          <label for="unicodeLabel">Gujarati</label>
+          <label for="unicodeLabel" class="lang-name">Gujarati</label>
           <select id="unicodeLabel" disabled><option>Unicode</option></select>
           <span>text</span>
         </div>
@@ -78,14 +82,13 @@
     <section class="info">
       <h2>Supported fonts</h2>
       <ul>
-        <li><strong>Sulekh</strong> ⇄ Unicode</li>
-        <li><strong>Bharti Gopika</strong> (Bhasha Bharti) ⇄ Unicode</li>
-        <li><strong>Shree Guj 768</strong> (Shree Lipi) ⇄ Unicode</li>
+        <li>Gujarati: <strong>Sulekh</strong>, <strong>Bharti Gopika</strong> (Bhasha Bharti), <strong>Shree Guj 768</strong> (Shree Lipi) ⇄ Unicode</li>
+        <li>Hindi: <strong>Sulekh</strong>, <strong>B Bharati Sangam Two</strong> (Bhasha Bharti), <strong>Shree Dev 0714</strong> (Shree Lipi, version 1) ⇄ Unicode</li>
       </ul>
       <h2>Frequently asked questions</h2>
       <dl>
         <dt>Why does the left box show English letters?</dt>
-        <dd>Non Unicode fonts store Gujarati letters in English key positions. Without the font installed you see those keys.</dd>
+        <dd>Non Unicode fonts store Gujarati and Hindi letters in English key positions. Without the font installed you see those keys.</dd>
         <dt>Is my text sent anywhere?</dt>
         <dd>No. The conversion code runs on this page, in your browser.</dd>
         <dt>How was the conversion built?</dt>
@@ -94,11 +97,14 @@
     </section>
   </main>
 
-  <footer class="wrap foot">Gujarati Font Converter</footer>
+  <footer class="wrap foot">Gujarati and Hindi Font Converter</footer>
 
   <script src="js/fonts/sulekh.js"></script>
   <script src="js/fonts/bharti-gopika.js"></script>
   <script src="js/fonts/shree-guj-768.js"></script>
+  <script src="js/fonts/hi-sulekh.js"></script>
+  <script src="js/fonts/hi-bharati-sangam-two.js"></script>
+  <script src="js/fonts/hi-shree-dev-0714.js"></script>
   <script src="js/converter.js"></script>
   <script src="js/app.js"></script>
 </body>

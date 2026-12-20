@@ -2,13 +2,19 @@
   'use strict';
   var fonts = window.GujFonts;
   var conv = window.GujConverter;
-  var order = ['sulekh', 'bharti-gopika', 'shree-guj-768'];
+  var langs = {
+    gu: { name: 'Gujarati', fonts: ['sulekh', 'bharti-gopika', 'shree-guj-768'] },
+    hi: { name: 'Hindi', fonts: ['hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'] }
+  };
 
   // Font family names the legacy fonts install under, tried in order.
   var families = {
     'sulekh': ['Sulekh', 'Guj_Simple_Normal_SULEKH', 'SULEKH'],
     'bharti-gopika': ['Bharti Gopika', 'BhartiGopika', 'Gopika'],
-    'shree-guj-768': ['Shree-Guj-0768', 'SHREE_GUJ_OTF_0768', 'Shree Guj 768', 'Shree768']
+    'shree-guj-768': ['Shree-Guj-0768', 'SHREE_GUJ_OTF_0768', 'Shree Guj 768', 'Shree768'],
+    'hi-sulekh': ['Sulekh', 'SULEKH', 'Hindi Sulekh'],
+    'hi-bharati-sangam-two': ['B Bharati Sangam Two', 'BBharatiSangamTwo', 'Bharati Sangam Two'],
+    'hi-shree-dev-0714': ['SHREE-DEV-0714', 'Shree-Dev-0714', 'Shree Dev 0714', 'SHREE_DEV_OTF_0714']
   };
 
   var sel = document.getElementById('legacyFont');
@@ -16,15 +22,28 @@
   var unicode = document.getElementById('unicode');
   var title = document.getElementById('title');
   var fontStatus = document.getElementById('fontStatus');
+  var lang = 'gu';
 
-  order.forEach(function (id) {
-    var o = document.createElement('option');
-    o.value = id; o.textContent = fonts[id].name;
-    sel.appendChild(o);
-  });
+  function fillFonts() {
+    sel.innerHTML = '';
+    langs[lang].fonts.forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id; o.textContent = fonts[id].name;
+      sel.appendChild(o);
+    });
+  }
 
-  var fromHash = (location.hash || '').replace('#', '');
-  if (fonts[fromHash]) sel.value = fromHash;
+  function setLang(next, fontId) {
+    lang = next;
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    document.querySelectorAll('.lang-name').forEach(function (el) { el.textContent = langs[lang].name; });
+    unicode.setAttribute('lang', lang);
+    fillFonts();
+    if (fontId && langs[lang].fonts.indexOf(fontId) !== -1) sel.value = fontId;
+    applyFont();
+  }
 
   var loaded = {}; // font id -> family loaded from a file
 
@@ -32,8 +51,9 @@
     var id = sel.value;
     var list = (loaded[id] ? ['"' + loaded[id] + '"'] : []).concat(families[id].map(function (f) { return '"' + f + '"'; }));
     legacy.style.fontFamily = list.join(', ') + ', serif';
-    title.textContent = fonts[id].name + ' to Unicode Converter';
-    document.title = fonts[id].name + ' to Unicode | Unicode to ' + fonts[id].name + ' | Gujarati Font Converter';
+    var name = fonts[id].name;
+    title.textContent = langs[lang].name + ' ' + name + ' to Unicode Converter';
+    document.title = name + ' to Unicode | Unicode to ' + name + ' | ' + langs[lang].name + ' Font Converter';
     if (history.replaceState) history.replaceState(null, '', '#' + id);
     fontStatus.textContent = loaded[id] ? 'Using the font file you loaded.' : '';
   }
@@ -42,6 +62,16 @@
     var n = Array.from(el.value).length;
     document.getElementById(out).textContent = n + (n === 1 ? ' character' : ' characters');
   }
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var next = t.getAttribute('data-lang');
+      if (next === lang) return;
+      legacy.value = ''; unicode.value = '';
+      count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
+      setLang(next);
+    });
+  });
 
   document.getElementById('toUnicode').addEventListener('click', function () {
     unicode.value = conv.toUnicode(legacy.value, fonts[sel.value]);
@@ -88,5 +118,10 @@
     });
   });
 
-  applyFont();
+  // #hindi, #hi or a Hindi font id opens the Hindi tab
+  var hash = (location.hash || '').replace('#', '');
+  if (hash === 'hindi' || hash === 'hi') setLang('hi');
+  else if (hash === 'gujarati' || hash === 'gu') setLang('gu');
+  else if (fonts[hash] && fonts[hash].lang === 'hi') setLang('hi', hash);
+  else setLang('gu', fonts[hash] ? hash : null);
 })();

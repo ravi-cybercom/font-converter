@@ -1,7 +1,8 @@
 # How the converter works
 
-This page explains how the Sulekh, Bharti Gopika and Shree Guj 768 conversion
-was worked out, and the rules the engine (`js/converter.js`) follows.
+This page explains how the Gujarati (Sulekh, Bharti Gopika, Shree Guj 768) and
+Hindi (Sulekh, B Bharati Sangam Two, Shree Dev 0714 version 1) conversion was
+worked out, and the rules the engine (`js/converter.js`) follows.
 
 ## How the logic was found
 
@@ -78,14 +79,60 @@ then ં / ઁ / ઃ. For each syllable:
 4. Reph goes last, fused with the final sign when the font has such a glyph.
 5. Gujarati digits become ASCII digits. Text that is not Gujarati is left as is.
 
+## Hindi
+
+The Hindi page of the reference has its own 20 demo conversions. All 20 were
+used:
+
+| Step | Tries | What it gave |
+|---|---|---|
+| Unicode sample → each font | 3 | Codes for vowels, matras, reph, conjuncts, nukta, digits |
+| Code sweeps → Unicode | 6 | The character table of each font |
+| Unclear codes next to a known letter (`¹X`, `_X`), plus contexts | 3 | The codes the sweeps could not place |
+| Every consonant and some conjuncts → each font | 3 | Which letters take a separate hook glyph, and dead letters |
+| Fresh Hindi sentence → each font | 3 | Confirmed the engine matches the reference |
+| Fresh Shree legacy text → Unicode | 1 | Confirmed the reverse direction (identical) |
+| Nukta check, Sulekh | 1 | Confirmed the one difference listed below |
+
+Raw inputs and outputs are in `docs/research/hindi/`.
+
+Devanagari has the same layout as Gujarati, 0x180 code points apart, so the Hindi
+fonts (`"script": "devanagari"`) run through the same rules: the engine shifts
+the text into the Gujarati block, converts, and shifts it back. क़ to य़ are first
+written as letter + nukta. A few extra font options cover what the Hindi fonts do
+differently:
+
+* `tail` / `tails`: some fonts draw the right-hand part of a letter as its own
+  glyph, typed last. B Bharati Sangam Two types क as `ÜU` and फ as `ÈU`; Shree
+  Dev 0714 types `$` after क फ ऊ ऋ and `>` after ट ठ ड ढ. Signs below or above
+  the letter (ु ू ृ े ै ं ँ, ्र, halant, reph) are typed before that glyph:
+  कु = `ÜéU` / `Hw$`. `solo` signs move only when they come straight after the
+  hook (Sangam कें = `ÜïU´`), and `drop` removes the hook before a sign
+  (Shree ट्य = `Qç`).
+* `preNukta`: Shree Dev 0714 types the nukta before its letter: ड़ = `µS>`.
+* `nuktaRound`: Sangam uses `G` for the nukta under ड ढ and `$` elsewhere.
+* `signAfter`: Hindi Sulekh uses a different ु / ू glyph after ह and after a
+  nukta: हु = `Úç`.
+* `deadFull`: a dead letter at the end of a word is the full letter + halant
+  (क् = `»z`, `ÜìU`, `H²$`), as the reference does.
+* `l2uSeq`: a code pair read as one letter (Sangam `§ü` = ई, Shree `B©` = ई).
+* `merges`: ए + े = ऐ (Sulekh and Sangam type ऐ that way).
+* In Sulekh, when a reph sits on a syllable that ends in ं, the anusvara goes on
+  the reph glyph (कार्यों = `»âÒíõ`), as the reference does.
+
 ## Known differences from the reference
 
-The reference moves a reph glyph across a space when the glyph has no letter
-before it (for example when a stray reph starts a word). This converter keeps a
-stray reph where it is. Ordinary text is not affected.
+* The reference moves a reph glyph across a space when the glyph has no letter
+  before it (for example when a stray reph starts a word). This converter keeps
+  a stray reph where it is. Ordinary text is not affected.
+* Hindi, Unicode → font: for a nukta letter with ि (ज़िंदगी, फ़िल्म) the
+  reference writes the i sign after the letter (Sulekh ``Á`iÊ½ä``), and its own
+  converter then reads that back as ज़दिंगी. This converter puts the i sign
+  before the letter (``iÁ`Ê½ä``), which is how the font draws it and reads back
+  correctly. This was checked on all three Hindi fonts.
 
 ## Tests
 
 `node tests/run-tests.js` checks the engine against every output observed on the
-reference converter (`tests/fixtures.json`) and runs a round-trip test on
-`tests/corpus.txt`.
+reference converter (`tests/fixtures.json`, `tests/fixtures-hi.json`) and runs a
+round-trip test on `tests/corpus.txt` and `tests/corpus-hi.txt`.
