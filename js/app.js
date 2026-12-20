@@ -60,6 +60,7 @@
     var id = sel.value;
     var list = (families[id].map(function (f) { return '"' + f + '"'; }));
     legacy.style.fontFamily = list.join(', ') + ', serif';
+    if (window.GCDropdown) window.GCDropdown.sync(sel);
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
 

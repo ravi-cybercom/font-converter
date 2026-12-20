@@ -212,6 +212,7 @@
     var id = pick.value;
     var fam = window.GCApp && window.GCApp.familyCss(id);
     out.style.fontFamily = fam || '';
+    if (window.GCDropdown) window.GCDropdown.sync(pick);
   }
 
   function handle(file) {

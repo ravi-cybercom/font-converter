@@ -43,6 +43,7 @@ const back = conv.toUnicode(legacy, font);
 | `js/converter.js` | Conversion engine (both directions) |
 | `js/fonts/*.js` | Character tables and choices for each font |
 | `js/pdf-tab.js` | The PDF file tab |
+| `js/dropdown.js` | The font picker drawn over each font list |
 | `vendor/pdfjs/` | pdf.js, used to read PDFs in the browser |
 | `fonts/` | Font files used to display the two boxes (they belong to their makers) |
 | `tests/` | Automated checks |

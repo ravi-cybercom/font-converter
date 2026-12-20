@@ -133,6 +133,45 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 .capsule:hover { color: var(--primary); }
 .actions { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 
+/* Font picker (js/dropdown.js) */
+.dd { position: relative; display: inline-block; max-width: 70%; }
+.dd-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dd-button {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-width: 168px; max-width: 100%;
+  background: var(--parchment); color: var(--ink);
+  border: 1px solid rgba(0, 0, 0, 0.08); border-radius: var(--pill);
+  padding: 8px 14px 8px 18px; font-size: 14px; letter-spacing: -0.224px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.dd-button:hover { background: #ececf0; }
+.dd-button:active { transform: scale(0.97); }
+.dd.open .dd-button { border-color: var(--primary-focus); background: var(--canvas); }
+.dd-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chevron { flex: none; color: var(--ink-48); transition: transform 0.2s ease; }
+.dd.open .dd-chevron { transform: rotate(180deg); color: var(--primary); }
+.dd-list {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20;
+  min-width: 100%; width: max-content; max-width: min(320px, 90vw); max-height: 360px; overflow-y: auto;
+  margin: 0; padding: 6px; list-style: none;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--hairline); border-radius: var(--r-lg);
+  outline: none; animation: dd-in 0.14s ease-out;
+}
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.dd-group { padding: 10px 12px 4px; font-size: 12px; font-weight: 600; color: var(--ink-48); letter-spacing: -0.12px; text-transform: none; }
+.dd-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 9px 12px; border-radius: var(--r-md); font-size: 15px; letter-spacing: -0.24px;
+  color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+.dd-option.active { background: var(--parchment); }
+.dd-option[aria-selected="true"] { color: var(--primary); font-weight: 600; }
+.dd-check { flex: none; color: var(--primary); visibility: hidden; }
+.dd-option[aria-selected="true"] .dd-check { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .dd-list { animation: none; } .dd-chevron { transition: none; } }
+
 /* PDF tab */
 .pdf-workspace { max-width: 1440px; margin: 0 auto; padding: 8px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .drop { padding: 40px 24px; margin: 20px; border: 2px dashed var(--hairline); border-radius: var(--r-md); text-align: center; background: var(--pearl); transition: border-color 0.15s ease, background 0.15s ease; }
