@@ -8,7 +8,7 @@ worked out, and the rules the engine (`js/converter.js`) follows.
 
 - The engine in `js/converter.js` and its rules (reph, half letters, i sign
   order, nukta, tails), written from scratch.
-- The page, its design, the live conversion while typing, and the PDF file tab.
+- The page, its design, and the PDF file tab.
 - The Gopika Two table, built from the font file's own glyphs.
 
 The other character tables were decoded by watching the reference converter's

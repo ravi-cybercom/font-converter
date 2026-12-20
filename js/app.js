@@ -88,25 +88,9 @@
     legacy.value = conv.toLegacy(unicode.value, fonts[sel.value]);
     count(legacy, 'legacyCount');
   });
-  // Live conversion: typing or pasting in one box fills the other, after a short pause.
-  var liveTimer = null;
-  function live(from) {
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(function () {
-      if (from === 'legacy') { unicode.value = conv.toUnicode(legacy.value, fonts[sel.value]); count(unicode, 'unicodeCount'); }
-      else { legacy.value = conv.toLegacy(unicode.value, fonts[sel.value]); count(legacy, 'legacyCount'); }
-      lastEdited = from;
-    }, 250);
-  }
-  var lastEdited = null;
-  legacy.addEventListener('input', function () { count(legacy, 'legacyCount'); live('legacy'); });
-  unicode.addEventListener('input', function () { count(unicode, 'unicodeCount'); live('unicode'); });
-  sel.addEventListener('change', function () {
-    applyFont();
-    // A new font redoes the conversion from the box the user last typed in.
-    if (lastEdited === 'legacy' && legacy.value) live('legacy');
-    else if (lastEdited === 'unicode' && unicode.value) live('unicode');
-  });
+  legacy.addEventListener('input', function () { count(legacy, 'legacyCount'); });
+  unicode.addEventListener('input', function () { count(unicode, 'unicodeCount'); });
+  sel.addEventListener('change', applyFont);
 
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -133,7 +117,6 @@
       var next = fonts[fontId] && fonts[fontId].lang === 'hi' ? 'hi' : 'gu';
       setLang(next, fontId);
       legacy.value = text;
-      lastEdited = 'legacy';
       unicode.value = convert ? convert(fonts[sel.value], conv) : conv.toUnicode(text, fonts[sel.value]);
       count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
       window.scrollTo(0, 0);
