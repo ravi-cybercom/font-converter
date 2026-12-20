@@ -49,7 +49,9 @@ Each file in `js/fonts/` holds one font:
 
 1. Replace every code with its Unicode value.
 2. A half letter + the ા stem becomes the full letter (`ûk` → ક્ષ in Bharti
-   Gopika). A half letter followed by a ્ય or ્ર sign keeps one halant.
+   Gopika). A half letter + a glyph that is the stem with a sign on top becomes
+   the full letter with that sign (Sulekh `bí` → બે, since `í` is ા + ે). A half
+   letter followed by a ્ય or ્ર sign keeps one halant.
 3. Vowel signs typed in parts are joined: ા + ે → ો, ા + ૈ → ૌ, ા + ૅ → ૉ.
 4. A pre-base i sign moves after the consonant cluster that follows it
    (`rf` → કિ). If the glyph also carries reph, ર્ goes in front of the cluster.

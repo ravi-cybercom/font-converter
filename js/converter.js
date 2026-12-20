@@ -161,6 +161,11 @@
     out = out.replace(/\u0ACD\u200C?\u0ACD/g, '\u0ACD');
     // A half form followed by the ા stem is the full letter.
     out = out.replace(/\u0ACD\u200C?\u0ABE/g, '');
+    // A half form followed by a glyph that is the stem plus a sign (ો = stem + ે,
+    // ૌ = stem + ૈ, ૉ = stem + ૅ) is the full letter with that sign: બ્ + ો = બે.
+    out = out.replace(/\u0ACD\u200C?\u0ACB/g, '\u0AC7')
+             .replace(/\u0ACD\u200C?\u0ACC/g, '\u0AC8')
+             .replace(/\u0ACD\u200C?\u0AC9/g, '\u0AC5');
     // Vowel signs typed in parts.
     out = out.replace(/\u0ABE\u0AC7/g, '\u0ACB')   // ા + ે = ો
              .replace(/\u0ABE\u0AC8/g, '\u0ACC')   // ા + ૈ = ૌ
