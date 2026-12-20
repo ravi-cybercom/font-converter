@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gujarati Font Converter – Sulekh, Bharti Gopika, Shree to Unicode</title>
+  <meta name="description" content="Convert Sulekh, Bharti Gopika and Shree Guj 768 Gujarati text to Unicode and back. Runs in your browser, no limits.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand">ગુ Gujarati Font Converter</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 id="title">Sulekh to Unicode Converter</h1>
+    <p class="lead">
+      Paste non Unicode text in the left box or Unicode text in the right box, then press the arrow for the
+      direction you want. Everything runs in your browser: no character limit, no attempt limit, and your text never
+      leaves your computer.
+    </p>
+
+    <section class="converter" aria-label="Converter">
+      <div class="pane">
+        <div class="pane-head">
+          <label for="legacyFont">Gujarati</label>
+          <select id="legacyFont"></select>
+          <span>text</span>
+        </div>
+        <textarea id="legacy" class="legacy-text" spellcheck="false" placeholder="Paste your text here"></textarea>
+        <div class="pane-foot">
+          <span id="legacyCount">0 characters</span>
+          <span class="tools">
+            <button type="button" data-copy="legacy">Copy</button>
+            <button type="button" data-clear="legacy">Clear</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="toUnicode" class="arrow" title="Convert to Unicode">---&gt;</button>
+        <button type="button" id="toLegacy" class="arrow" title="Convert to the selected font">&lt;---</button>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head">
+          <label for="unicodeLabel">Gujarati</label>
+          <select id="unicodeLabel" disabled><option>Unicode</option></select>
+          <span>text</span>
+        </div>
+        <textarea id="unicode" class="unicode-text" spellcheck="false" placeholder="Paste your text here" lang="gu"></textarea>
+        <div class="pane-foot">
+          <span id="unicodeCount">0 characters</span>
+          <span class="tools">
+            <button type="button" data-copy="unicode">Copy</button>
+            <button type="button" data-clear="unicode">Clear</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="font-preview">
+      <h2>See the left box in the real font</h2>
+      <p>
+        Fonts are not included. If the selected font is installed on your computer, the left box already uses it.
+        Otherwise you can load your own copy of the font file here; it stays in your browser.
+      </p>
+      <label class="file">
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+        <span>Choose a font file…</span>
+      </label>
+      <span id="fontStatus" class="muted"></span>
+    </section>
+
+    <section class="info">
+      <h2>Supported fonts</h2>
+      <ul>
+        <li><strong>Sulekh</strong> ⇄ Unicode</li>
+        <li><strong>Bharti Gopika</strong> (Bhasha Bharti) ⇄ Unicode</li>
+        <li><strong>Shree Guj 768</strong> (Shree Lipi) ⇄ Unicode</li>
+      </ul>
+      <h2>Frequently asked questions</h2>
+      <dl>
+        <dt>Why does the left box show English letters?</dt>
+        <dd>Non Unicode fonts store Gujarati letters in English key positions. Without the font installed you see those keys.</dd>
+        <dt>Is my text sent anywhere?</dt>
+        <dd>No. The conversion code runs on this page, in your browser.</dd>
+        <dt>How was the conversion built?</dt>
+        <dd>See <a href="docs/HOW-IT-WORKS.md">How it works</a> for the character tables and the rules for each font.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap foot">Gujarati Font Converter</footer>
+
+  <script src="js/fonts/sulekh.js"></script>
+  <script src="js/fonts/bharti-gopika.js"></script>
+  <script src="js/fonts/shree-guj-768.js"></script>
+  <script src="js/converter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
