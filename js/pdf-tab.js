@@ -144,14 +144,30 @@
 
   function allPlain(t) { return /^(?:\s*\uE000[^\uE001]*\uE001)+\s*$/.test(t); }
 
-  // Joins wrapped lines, except after a danda (verse lines keep their breaks).
+  // Joins wrapped lines into paragraphs, but keeps verse lines apart. A line
+  // stays on its own when it ends with a danda (। ।।), with a verse number
+  // (...૪૧), or with ; or , when the next line ends with a verse number (the
+  // first half of a couplet).
+  var SEMI_CODE = { 'sulekh': 'ñ', 'hi-sulekh': 'ñ' };
   function joinWrapped(text, fontId) {
-    var d = '\u0964\u0965' + (DANDA_CODE[fontId] || '');
-    return text.replace(/([^\uE002\n]*?)[ \t]*\uE002[ \t]*/g, function (all, before) {
-      var tail = before.replace(/[\uE000\uE001\s]+$/, '');
-      var last = tail.charAt(tail.length - 1);
-      return before.replace(/[ \t]+$/, '') + (last && d.indexOf(last) >= 0 ? '\n' : ' ');
-    });
+    var danda = '\u0964\u0965' + (DANDA_CODE[fontId] || '');
+    var pause = ',' + (SEMI_CODE[fontId] || ';');
+    var digit = /[0-9\u0966-\u096F\u0AE6-\u0AEF]/;
+    function lastChar(t) {
+      t = t.replace(/[\uE000\uE001\s]+$/, '');
+      return t.charAt(t.length - 1);
+    }
+    function endsVerse(t) { var c = lastChar(t); return !!c && (digit.test(c) || danda.indexOf(c) >= 0); }
+    var parts = text.split(/(\n|\uE002)/);
+    var out = parts[0];
+    for (var k = 1; k < parts.length; k += 2) {
+      var prev = parts[k - 1], next = parts[k + 1] || '';
+      if (parts[k] === '\n') { out += '\n' + next; continue; }
+      var c = lastChar(prev);
+      var keep = endsVerse(prev) || (pause.indexOf(c) >= 0 && !!c && endsVerse(next));
+      out = out.replace(/[ \t]+$/, '') + (keep ? '\n' : ' ') + next.replace(/^[ \t]+/, '');
+    }
+    return out;
   }
 
   var lib = null;

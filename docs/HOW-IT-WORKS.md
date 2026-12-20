@@ -222,5 +222,7 @@ pasted without fixing every line end. A line counts as wrapped when it runs to
 the right edge of the text block (the next line's first word would not have
 fitted after it) and the next line is not indented. A line still ends where a
 paragraph ends, where the next line is indented, after a verse mark (। or ।।),
+after a verse number (`...૪૧`), after the first half of a couplet (a line ending
+with ; or , whose next line ends with a verse number),
 and where the text changes between an old font and an ordinary one.
 
