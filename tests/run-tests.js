@@ -5,6 +5,7 @@ var conv = require('../js/converter.js');
 var fonts = {
   'sulekh': require('../js/fonts/sulekh.js'),
   'bharti-gopika': require('../js/fonts/bharti-gopika.js'),
+  'gopika-two': require('../js/fonts/gopika-two.js'),
   'shree-guj-768': require('../js/fonts/shree-guj-768.js'),
   'hi-sulekh': require('../js/fonts/hi-sulekh.js'),
   'hi-bharati-sangam-two': require('../js/fonts/hi-bharati-sangam-two.js'),

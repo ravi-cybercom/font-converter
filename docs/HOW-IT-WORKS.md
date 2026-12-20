@@ -81,6 +81,19 @@ then ં / ઁ / ઃ. For each syllable:
 4. Reph goes last, fused with the final sign when the font has such a glyph.
 5. Gujarati digits become ASCII digits. Text that is not Gujarati is left as is.
 
+## Gopika Two
+
+Gopika Two was added after the demo conversions were used up, so it was not
+probed on the reference. An open-source Gopika Two table
+([GopikaTwo2Unicode](https://github.com/joelkurian/gopikatwo2unicode)) was
+compared, code by code, with our Bharti Gopika table: 110 of its 116 codes give
+the same letter, and the other 6 are rare codes (a halant written without the
+joiner mark, the reph, and three that table reads differently). So
+`js/fonts/gopika-two.js` uses the Bharti Gopika table, which was checked against
+the reference. The reference lists Gopika Two version 1 and version 2; how the
+two versions differ has not been checked yet. No code was copied from that
+project.
+
 ## Hindi
 
 The Hindi page of the reference has its own 20 demo conversions. All 20 were

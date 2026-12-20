@@ -2,7 +2,7 @@
 
 Converts non Unicode fonts into Unicode text, and Unicode back into those fonts:
 
-* **Gujarati** tab: Sulekh, Bharti Gopika (Bhasha Bharti), Shree Guj 768 (Shree Lipi)
+* **Gujarati** tab: Sulekh, Bharti Gopika and Gopika Two (Bhasha Bharti), Shree Guj 768 (Shree Lipi)
 * **Hindi** tab: Sulekh, B Bharati Sangam Two (Bhasha Bharti), Shree Dev 0714 version 1 (Shree Lipi)
 
 Pick the language tab and the font, paste the non Unicode text into the left box
