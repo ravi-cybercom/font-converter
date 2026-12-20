@@ -3,7 +3,7 @@
 @font-face { font-family: "GC Sulekh"; src: url("../fonts/Sulekh_Gujarati.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Bharti Gopika"; src: url("../fonts/Bharti_Gopika_Gujarati.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Hindi Sulekh"; src: url("../fonts/Sulekh_Hindi.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "GC Unicode Gujarati"; src: url("../fonts/Unicode_Gujarati.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "GC Unicode"; src: url("../fonts/Bhujmandir_Hari.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Gopika Two"; src: url("../fonts/Gopika_Two.ttf") format("truetype"); font-display: swap; }
 
 /* Design tokens */
@@ -112,8 +112,8 @@ button, select, input { font: inherit; letter-spacing: inherit; }
   padding: 20px 24px; font-size: 26px; line-height: 1.6; letter-spacing: 0; color: var(--ink); background: transparent;
 }
 .card textarea::placeholder { color: var(--ink-48); font-family: var(--font-text); font-size: 17px; }
-.unicode-text { font-family: "GC Unicode Gujarati", "Noto Sans Gujarati", "Shruti", "Gujarati Sangam MN", "Lohit Gujarati", sans-serif; }
-.unicode-text:lang(hi) { font-family: "Noto Sans Devanagari", "Mangal", "Nirmala UI", "Kohinoor Devanagari", "Lohit Devanagari", sans-serif; }
+.unicode-text { font-family: "GC Unicode", "Noto Sans Gujarati", "Shruti", "Gujarati Sangam MN", "Lohit Gujarati", sans-serif; }
+.unicode-text:lang(hi) { font-family: "GC Unicode", "Noto Sans Devanagari", "Mangal", "Nirmala UI", "Kohinoor Devanagari", "Lohit Devanagari", sans-serif; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--divider-soft); }
 .count { font-size: 14px; color: var(--ink-48); letter-spacing: -0.224px; }
 .tools { display: flex; gap: 8px; }
