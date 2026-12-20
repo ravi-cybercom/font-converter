@@ -21,7 +21,6 @@
   var sel = document.getElementById('legacyFont');
   var legacy = document.getElementById('legacy');
   var unicode = document.getElementById('unicode');
-  var title = document.getElementById('title');
   var lang = 'gu';
 
   function fillFonts() {
@@ -49,9 +48,6 @@
     var id = sel.value;
     var list = (families[id].map(function (f) { return '"' + f + '"'; }));
     legacy.style.fontFamily = list.join(', ') + ', serif';
-    var name = fonts[id].name;
-    title.textContent = langs[lang].name + ' ' + name + ' to Unicode Converter';
-    document.title = name + ' to Unicode | Unicode to ' + name + ' | ' + langs[lang].name + ' Font Converter';
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   }
 
