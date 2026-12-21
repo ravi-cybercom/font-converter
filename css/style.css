@@ -5,6 +5,7 @@
 @font-face { font-family: "GC Hindi Sulekh"; src: url("../fonts/Sulekh_Hindi.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Unicode"; src: url("../fonts/Bhujmandir_Hari.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Gopika Two"; src: url("../fonts/Gopika_Two.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "GC Bharati Kautilya"; src: url("../fonts/Bharati_Kautilya_Hindi.ttf") format("truetype"); font-display: swap; }
 
 /* Design tokens */
 :root {

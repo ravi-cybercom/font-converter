@@ -10,7 +10,7 @@
   var FONT_HINTS = [
     [/sulekh/i, function (n) { return /devn|devanag|hin/i.test(n) ? 'hi-sulekh' : 'sulekh'; }],
     [/gopika\s*-?\s*two|gopikatwo|gopika2/i, 'gopika-two'],
-    [/sangam/i, 'hi-bharati-sangam-two'],
+    [/sangam|kautilya/i, 'hi-bharati-sangam-two'],
     [/amar\s*two|amartwo|bharti|bharati|gopika/i, 'bharti-gopika'],
     [/shree.?guj/i, 'shree-guj-768'],
     [/shree.?dev/i, 'hi-shree-dev-0714']
