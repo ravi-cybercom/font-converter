@@ -187,6 +187,16 @@
   // The converter and fonts, when the page has them (tests can set them).
   var convHook = null;
   function setConverter(conv, fonts) { convHook = { conv: conv, fonts: fonts }; }
+  // When the PDF's font names say nothing, judge the font from the text itself.
+  function fontFromText(marked) {
+    var h = convHook || (typeof window !== 'undefined' && window.GujConverter && window.GujFonts ? { conv: window.GujConverter, fonts: window.GujFonts } : null);
+    if (!h || !h.conv.detectFont) return null;
+    var sample = marked.replace(/\uE000[^\uE001]*\uE001/g, ' ').replace(/[\uE002]/g, ' ').slice(0, 4000);
+    var list = Object.keys(h.fonts).map(function (id) { return h.fonts[id]; });
+    var best = h.conv.detectFont(sample, list);
+    return best && best.ratio < 0.05 ? best.font.id : null;
+  }
+
   function toUniFor(fontId) {
     var h = convHook || (typeof window !== 'undefined' && window.GujConverter && window.GujFonts ? { conv: window.GujConverter, fonts: window.GujFonts } : null);
     if (!h || !fontId || !h.fonts[fontId]) return null;
@@ -248,9 +258,9 @@
         var hasOld = Object.keys(fontNames).some(function (nm) { return fontFor(nm); });
         if (!hasOld) marked = marked.replace(/[\uE000\uE001]/g, '');
         task.destroy();
-        var fontId = guessFont(fontNames);
+        var fontId = guessFont(fontNames) || fontFromText(marked);
         marked = spaceDandas(joinWrapped(marked, fontId, toUniFor(fontId)), fontId);
-        return { text: marked.replace(/[\uE000\uE001]/g, ''), marked: marked, pages: pages.length, fonts: fontNames };
+        return { text: marked.replace(/[\uE000\uE001]/g, ''), marked: marked, pages: pages.length, fonts: fontNames, fontId: fontId };
       });
     });
   }
@@ -333,7 +343,7 @@
       });
     }).then(function (res) {
       out.value = res.text; count(); lastRead = res;
-      var id = guessFont(res.fonts);
+      var id = res.fontId || guessFont(res.fonts);
       if (id) pick.value = id;
       showFont();
       var pagesTxt = res.pages + (res.pages === 1 ? ' page' : ' pages');

@@ -82,5 +82,24 @@ Object.keys(fonts).forEach(function (id) {
 check('hi-sulekh danda space back', conv.toLegacy('विधाय ।\nनमामि ।।', fonts['hi-sulekh']), 'ãÕËâÒó\nÌÑâãÑóó');
 check('sulekh danda unchanged', conv.toUnicode('ÌÌó', fonts['sulekh']), 'નન।');
 
+// Finding the font from the text: text made in each font from the sample
+// corpus, 15 words at a time, is matched to that font among its language's fonts.
+(function () {
+  var fs = require('fs');
+  var words = {
+    gu: fs.readFileSync(__dirname + '/corpus.txt', 'utf8').split(/\s+/).filter(Boolean),
+    hi: fs.readFileSync(__dirname + '/corpus-hi.txt', 'utf8').split(/\s+/).filter(Boolean)
+  };
+  Object.keys(fonts).forEach(function (id) {
+    var f = fonts[id], lang = f.lang === 'hi' ? 'hi' : 'gu';
+    var pool = Object.keys(fonts).filter(function (k) { return (fonts[k].lang === 'hi' ? 'hi' : 'gu') === lang; }).map(function (k) { return fonts[k]; });
+    for (var i = 0; i + 15 <= words[lang].length; i += 15) {
+      var legacyText = conv.toLegacy(words[lang].slice(i, i + 15).join(' '), f);
+      var best = conv.detectFont(legacyText, pool);
+      check('detect ' + id + ' words ' + i, best && best.font.id, id);
+    }
+  });
+})();
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

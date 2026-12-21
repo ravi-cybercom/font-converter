@@ -129,6 +129,21 @@
       count(legacy, 'legacyCount');
     });
   });
+  // After a paste, switch the font picker to the font the text looks typed in,
+  // when that font is clearly a better fit than the one picked.
+  function pickFontFor(text) {
+    var list = langs[lang].fonts.map(function (id) { return fonts[id]; });
+    var best = conv.detectFont(text, list);
+    if (!best || best.font.id === sel.value) return;
+    var current = conv.detectFont(text, [fonts[sel.value]]);
+    if (best.ratio < 0.05 && (!current || current.ratio - best.ratio > 0.02)) {
+      sel.value = best.font.id;
+      applyFont();
+    }
+  }
+  legacy.addEventListener('paste', function () {
+    setTimeout(function () { pickFontFor(legacy.value); }, 0);
+  });
   legacy.addEventListener('input', function () { count(legacy, 'legacyCount'); });
   unicode.addEventListener('input', function () { count(unicode, 'unicodeCount'); });
   sel.addEventListener('change', applyFont);

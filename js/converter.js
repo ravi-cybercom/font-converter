@@ -372,5 +372,40 @@
     return result;
   }
 
-  return { toUnicode: toUnicode, toLegacy: toLegacy, _prepare: prepare };
+  /* ---------------- Finding the font from the text ---------------- */
+
+  // Text typed in one old font and converted with another comes out with signs
+  // that have no letter before them, two vowel signs in a row, left-over Latin
+  // letters and so on. detectFont converts a sample with each candidate font and
+  // picks the one whose Unicode has the fewest such faults per letter.
+  var SIGN = '[\u0900-\u0903\u093A-\u094F\u0955-\u0957\u0962\u0963\u0A81-\u0A83\u0ABC-\u0ACD\u0AE2\u0AE3]';
+  var LONE_SIGN = new RegExp('(^|[^\u0900-\u097F\u0A80-\u0AFF\u200C\u200D])' + SIGN, 'g');
+  var LETTER = /[\u0904-\u0939\u0958-\u0961\u0A85-\u0AB9\u0AE0\u0AE1]/g;
+  function faults(u) {
+    function n(re) { return (u.match(re) || []).length; }
+    return n(LONE_SIGN) * 2 +
+      n(/[\u093E-\u094C\u0ABE-\u0ACC][\u093E-\u094C\u0ABE-\u0ACC]/g) +
+      n(/[\u094D\u0ACD][\u093E-\u094C\u0ABE-\u0ACC\u0901-\u0903\u0A81-\u0A83]/g) +
+      n(/[\u0901-\u0903\u0A81-\u0A83][\u093E-\u094D\u0ABE-\u0ACD]/g) +
+      n(/[A-Za-z\u00C0-\u00FF\u0152-\u02DC\u2013-\u2122]/g);
+  }
+  // fonts: the font objects to choose from. Returns { font, ratio, next } for
+  // the best one (ratio = faults per letter; next = the runner-up's ratio), or
+  // null when the text is too short to judge.
+  function detectFont(text, fonts) {
+    var sample = String(text || '').slice(0, 4000);
+    var best = null, next = Infinity;
+    fonts.forEach(function (f) {
+      var u = toUnicode(sample, f).normalize('NFC');
+      var letters = (u.match(LETTER) || []).length;
+      if (letters < 8) return;
+      var r = faults(u) / letters;
+      if (!best || r < best.ratio) { if (best) next = Math.min(next, best.ratio); best = { font: f, ratio: r }; }
+      else next = Math.min(next, r);
+    });
+    if (best) best.next = next;
+    return best;
+  }
+
+  return { toUnicode: toUnicode, toLegacy: toLegacy, detectFont: detectFont, _prepare: prepare };
 });

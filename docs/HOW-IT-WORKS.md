@@ -194,6 +194,20 @@ differently:
 reference converter (`tests/fixtures.json`, `tests/fixtures-hi.json`) and runs a
 round-trip test on `tests/corpus.txt` and `tests/corpus-hi.txt`.
 
+## Finding the font from the text
+
+`detectFont` (in `js/converter.js`) converts a sample of the pasted text with
+each candidate font and counts faults in the Unicode it gives: vowel signs or
+other marks with no letter before them, two vowel signs in a row, a virama
+followed by a sign, and Latin letters left over. The font with the fewest
+faults per letter wins. On the Gujarati and Hindi tabs a paste switches the
+font picker to that font when it is clearly a better fit than the one picked;
+the PDF tab uses it when the PDF's font names match no known font. Fonts that
+share one code layout in both scripts (the Gujarati and Hindi versions of a
+family) cannot be told apart this way, so each tab only chooses among its own
+language's fonts. In the tests, 15-word samples made in each font are matched
+to the right font every time.
+
 ## Reading PDFs
 
 The PDF file tab uses pdf.js to get each page's text items. The items are put
