@@ -11,6 +11,12 @@ var fonts = {
   'hi-bharati-sangam-two': require('../js/fonts/hi-bharati-sangam-two.js'),
   'hi-shree-dev-0714': require('../js/fonts/hi-shree-dev-0714.js')
 };
+// Fonts read from their drawn glyphs, and the fonts that share their layouts.
+['lmg-arun', 'terafont-varun', 'terafont-kinnari', 'harikrishna', 'gopika', 'kap-127', 'eklg-13b'].forEach(function (id) {
+  fonts[id] = require('../js/fonts/' + id + '.js');
+});
+var families = require('../js/fonts/families.js');
+Object.keys(families).forEach(function (id) { fonts[id] = families[id]; });
 var fx = require(path.join(__dirname, 'fixtures.json'));
 var fxHi = require(path.join(__dirname, 'fixtures-hi.json'));
 ['u2l', 'l2u', 'pairs', 'verify'].forEach(function (k) {
@@ -57,6 +63,7 @@ var corpora = { gu: readCorpus('corpus.txt'), hi: readCorpus('corpus-hi.txt') };
 Object.keys(fonts).forEach(function (id) {
   var font = fonts[id];
   corpora[font.lang === 'hi' ? 'hi' : 'gu'].forEach(function (w) {
+    if (id === 'eklg-13b' && /ઇ(?!ં)/.test(w)) return; // the font file has no ઇ
     var back = conv.toUnicode(conv.toLegacy(w, font), font).replace(/\u200C/g, '');
     var want = colonBack(font, w);
     check(id + ' round trip ' + w, back, want);
@@ -90,16 +97,66 @@ check('sulekh danda unchanged', conv.toUnicode('ÌÌó', fonts['sulekh']), 'ન�
     gu: fs.readFileSync(__dirname + '/corpus.txt', 'utf8').split(/\s+/).filter(Boolean),
     hi: fs.readFileSync(__dirname + '/corpus-hi.txt', 'utf8').split(/\s+/).filter(Boolean)
   };
-  Object.keys(fonts).forEach(function (id) {
+  var MAIN = ['sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768', 'hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'];
+  MAIN.forEach(function (id) {
     var f = fonts[id], lang = f.lang === 'hi' ? 'hi' : 'gu';
-    var pool = Object.keys(fonts).filter(function (k) { return (fonts[k].lang === 'hi' ? 'hi' : 'gu') === lang; }).map(function (k) { return fonts[k]; });
+    var pool = MAIN.filter(function (k) { return (fonts[k].lang === 'hi' ? 'hi' : 'gu') === lang; }).map(function (k) { return fonts[k]; });
     for (var i = 0; i + 15 <= words[lang].length; i += 15) {
       var legacyText = conv.toLegacy(words[lang].slice(i, i + 15).join(' '), f);
       var best = conv.detectFont(legacyText, pool);
       check('detect ' + id + ' words ' + i, best && best.font.id, id);
     }
   });
+
+  // Among all the Gujarati fonts: the choice may be 'not sure' (null), never a wrong
+  // text, and the font already picked must stay when it is the right one.
+  var gu = Object.keys(fonts).filter(function (k) { return fonts[k].lang !== 'hi'; });
+  var main = gu.filter(function (k) { return MAIN.indexOf(k) !== -1; }).map(function (k) { return fonts[k]; });
+  var more = gu.filter(function (k) { return MAIN.indexOf(k) === -1; }).map(function (k) { return fonts[k]; });
+  var found = 0, tries = 0;
+  gu.forEach(function (id) {
+    var f = fonts[id];
+    for (var i = 0; i + 15 <= words.gu.length; i += 15) {
+      var t = conv.toLegacy(words.gu.slice(i, i + 15).join(' '), f), want = conv.toUnicode(t, f);
+      var other = fonts[id === 'sulekh' ? 'bharti-gopika' : 'sulekh'];
+      var c = conv.chooseFont(t, main, more, other);
+      tries++;
+      if (c) { found++; check('choose ' + id + ' words ' + i, conv.toUnicode(t, c), want); }
+      check('keep ' + id + ' words ' + i, conv.chooseFont(t, main, more, f), null);
+    }
+  });
+  check('choose finds most samples', found / tries > 0.6, true);
+  console.log('font found for ' + found + ' of ' + tries + ' samples, the rest left as picked');
 })();
+
+// Text typed by hand from the drawn glyph charts, not made with toLegacy.
+[
+  ['lmg-arun', 'U]HZFT', 'ગુજરાત'], ['lmg-arun', 'WD"', 'ધર્મ'], ['lmg-arun', 'lSDT', 'કિમત'], ['lmg-arun', 'zL', 'શ્રી'],
+  ['terafont-varun', ';MU\\NGFD]', 'સોગંદનામુ'], ['terafont-varun', 'NXF"J[,', 'દર્શાવેલ'], ['terafont-varun', 'lD<ST', 'મિલ્કત'],
+  ['terafont-kinnari', '8=[G', 'ટ્રેન'], ['terafont-kinnari', 'SFI"', 'કાર્ય'],
+  ['harikrishna', 'gjrit', 'ગજરાત'], ['harikrishna', 'g&jrit', 'ગુજરાત'], ['harikrishna', '(vWin', 'વિદ્રાન'], ['harikrishna', 'Fm<', 'ધર્મ'], ['harikrishna', '(k\\k[T', 'ક્રિકેટ'],
+  ['kap-127', 'U]HZFT', 'ગુજરાત'], ['kap-127', 'WD"', 'ધર્મ'], ['kap-127', '7FG', 'જ્ઞાન'],
+  ['gopika', 'dwsht;', 'ગુજરાત'], ['gopika', '"bo', 'ધર્મ'], ['gopika', 'ûtbt', 'ક્ષમા'],
+  ['eklg-13b', 'dtwsht;t', 'ગુજરાત'], ['eklg-13b', 'Htbtt', 'ક્ષમા']
+].forEach(function (t) { check(t[0] + ' chart ' + t[2], conv.toUnicode(t[1], fonts[t[0]]), t[2]); });
+
+// Seen on the reference converter's demo (one Unicode text to three fonts).
+(function () {
+  var text = "કર્મ ધર્મી કાર્યો વિદ્યાર્થી જ્ઞાન ક્ષમા ત્રણ શ્રી કૃષ્ણ પ્રેમ ટ્રેન દ્રવ્ય ઉદ્ધાર રૂપિયા ઐતિહાસિક ઔષધ ઊંટ ઉંમર કિંમત જીવન ઘણું ફૂલ રાષ્ટ્ર પુષ્પ શ્વાસ સ્ત્રી ઉત્તમ પક્કું અન્ન ભક્તિ ૧૨૩૪૫૬૭૮૯૦";
+  var seen = {
+    'yogi': "km< Fm„ kiyi[< (vwiY„ Xin xmi #iN ~) kZON p\\[m T^[n WÄy uÜir $(pyi a](thi(sk ai]PF U>T u>mr (k>mt Jvn GN&> f*l riÖ^ p&Op Vis A#i) u_im pÊ&> aºn BI±t 1234567890",
+    'pragji': "km< Fm„ kiyi[< (vwiY„ Xin xmi #iN ~) kZON p\\[m T^[n WÄy uÜir $(pyi a](thi(sk ai]PF U>T u>mr (k>mt Jvn GN&> f*l riÖ^ p&Op Vis A#i) u_im pÊ&> aÒ BI±t 1234567890",
+    'lmg-rupen': "SD\" WDL\" SFIM\" lJnFYL\" 7FG ÙDF +6 zL S'Q6 5|[D 8=[G §jI pâFZ ~l5IF V{lTCFl;S VF{ØW ê8 ëDZ ÃSDT HLJG 3ª\\ O}, ZFÚ= 5]Q5 `JF; àL p¿D 5Þ]\\ VþF EÂÉ !Z#$5&*()_"
+  };
+  Object.keys(seen).forEach(function (id) { check(id + ' demo output', conv.toUnicode(seen[id], fonts[id]), text); });
+})();
+
+// Terafont, LMG and Kap type ૨ / ર and ૫ / પ with one key: numbers and words both come out right.
+['lmg-arun', 'terafont-varun', 'terafont-kinnari', 'kap-127'].forEach(function (id) {
+  ['૧૨૩૪૫૬૭૮૯૦', '૨૦૨૫', '૨૫', '૧૨/૦૫/૨૦૨૫', '૨૨.૫૦', 'પર', 'ઘર પર ૧૫ માણસ', 'પરમ', 'રામ ૨૨', 'પ્ર'].forEach(function (s) {
+    check(id + ' shared digit key ' + s, conv.toUnicode(conv.toLegacy(s, fonts[id]), fonts[id]), s);
+  });
+});
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

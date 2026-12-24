@@ -16,6 +16,8 @@
  *   exclude  codes never produced when converting Unicode -> legacy.
  *   u2lExtra Unicode piece -> code used only for Unicode -> legacy
  *            (for example ઃ typed as the colon key).
+ *   digitLetters  letter -> digit, for fonts that use one key for both (Terafont,
+ *            LMG and Kap type ૨ and ર, and ૫ and પ, with the same key).
  *
  * Hindi fonts set "script": "devanagari": their text is shifted into the
  * Gujarati block (same layout, 0x180 apart), converted, and shifted back.
@@ -148,6 +150,23 @@
     return font && font.spaceBeforeDanda ? res.replace(DANDA_AFTER_LETTER, '$1 $2') : res;
   }
 
+  // One key can stand for a letter and a digit that look alike. It is a digit when
+  // it sits in a number (૨૦૨૫, ૧૫) and a letter anywhere else. A number made only
+  // of such keys (૨૫) is read as a number too, except પર, which is a common word.
+  // A single key on its own stays a letter.
+  function sharedDigits(out, map) {
+    var letters = Object.keys(map).join('');
+    var part = '[' + letters + '\u0AE6-\u0AEF]';
+    var run = new RegExp('(^|[^\u0A81-\u0AFF\u200C\u200D])(' + part + '+(?:[.,/:-]' + part + '+)*)(?![\u0A81-\u0AFF\u200C\u200D])', 'g');
+    var swap = new RegExp('[' + letters + ']', 'g');
+    return out.replace(run, function (m, before, num) {
+      var bare = num.replace(/[^\u0A81-\u0AFF]/g, '');
+      var hasDigit = /[\u0AE6-\u0AEF]/.test(num);
+      if (!hasDigit && (num !== bare || bare.length < 2 || bare === '\u0AAA\u0AB0')) return m;
+      return before + num.replace(swap, function (c) { return map[c]; });
+    });
+  }
+
   function toUnicodeRaw(text, font) {
     var p = prepare(font);
     font = p.font;
@@ -224,6 +243,7 @@
     (font.merges || []).forEach(function (m) { out = out.split(m[0]).join(m[1]); });
     // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.
     out = out.replace(/(^|[^\u0A81-\u0AFF\u200C\u200D])\u0A83/g, '$1:');
+    if (font.digitLetters) out = sharedDigits(out, font.digitLetters);
     return p.dev ? shiftDown(out) : out;
   }
 
@@ -267,6 +287,7 @@
         // C + ્ર: write the full letter followed by the ra sign, not a half form + ર
         var shorter = best.piece.slice(0, -1);
         if (p.rev[shorter] !== undefined) best = { len: shorter.length, piece: shorter, code: p.rev[shorter] };
+        else if (shorter.length === 1 && f.stem) best = { len: 1, piece: shorter, code: best.code + f.stem }; // font has only the half form
         else if (p.rev[shorter + '\u0ACD'] === undefined && shorter.length > 1 && p.rev[shorter.slice(0, -1)] === undefined) { /* keep */ }
       }
       // a letter with no half form takes the ra / ya sign instead of a visible halant
@@ -381,13 +402,21 @@
   var SIGN = '[\u0900-\u0903\u093A-\u094F\u0955-\u0957\u0962\u0963\u0A81-\u0A83\u0ABC-\u0ACD\u0AE2\u0AE3]';
   var LONE_SIGN = new RegExp('(^|[^\u0900-\u097F\u0A80-\u0AFF\u200C\u200D])' + SIGN, 'g');
   var LETTER = /[\u0904-\u0939\u0958-\u0961\u0A85-\u0AB9\u0AE0\u0AE1]/g;
+  var IN = '[\u0901-\u0963\u0A81-\u0AE3]';
+  // A symbol or a digit in the middle of a word, a word ending in a bare halant,
+  // and letters that hardly ever occur, all point to the wrong font.
+  var INSIDE_WORD = new RegExp(IN + '[!-,/:-@\\[-`{-~](?=' + IN + ')', 'g');
+  var DIGIT_AT_LETTER = new RegExp(IN + '[0-9\u0966-\u096F\u0AE6-\u0AEF]|[0-9\u0966-\u096F\u0AE6-\u0AEF](?=' + IN + ')', 'g');
+  var DEAD_END = /[\u094D\u0ACD]\u200C?(?=[\s.,;:!?]|$)/g;
+  var RARE = /[\u0904\u090C\u0919\u091E\u093D\u0944\u0950\u0960\u0A8C\u0A99\u0A9E\u0ABD\u0AC4\u0AD0\u0AE0]/g;
   function faults(u) {
     function n(re) { return (u.match(re) || []).length; }
     return n(LONE_SIGN) * 2 +
       n(/[\u093E-\u094C\u0ABE-\u0ACC][\u093E-\u094C\u0ABE-\u0ACC]/g) +
       n(/[\u094D\u0ACD][\u093E-\u094C\u0ABE-\u0ACC\u0901-\u0903\u0A81-\u0A83]/g) +
       n(/[\u0901-\u0903\u0A81-\u0A83][\u093E-\u094D\u0ABE-\u0ACD]/g) +
-      n(/[A-Za-z\u00C0-\u00FF\u0152-\u02DC\u2013-\u2122]/g);
+      n(/[A-Za-z\u00A1-\u00FF\u0152-\u02DC\u2013-\u2122]/g) +
+      n(INSIDE_WORD) + n(DIGIT_AT_LETTER) + n(DEAD_END) + n(RARE);
   }
   // fonts: the font objects to choose from. Returns { font, ratio, next } for
   // the best one (ratio = faults per letter; next = the runner-up's ratio), or
@@ -407,5 +436,35 @@
     return best;
   }
 
-  return { toUnicode: toUnicode, toLegacy: toLegacy, detectFont: detectFont, _prepare: prepare };
+  // Chooses a font only when the text makes it clear, or returns null to leave
+  // things as they are. current is the font picked now (or null); it stays when
+  // the text reads well in it. The best font must also beat every font that would
+  // give a different text, and a font outside the main list needs a longer sample.
+  var READS_WELL = 0.02, CLEARLY_BETTER = 0.01, MORE_LETTERS = 40;
+  function chooseFont(text, main, more, current) {
+    function ratio(f) { var d = detectFont(text, [f]); return d ? d.ratio : null; }
+    var now = current ? ratio(current) : null;
+    if (now !== null && now < READS_WELL) return null;
+    var seen = {}, scored = [];
+    main.concat(more || []).forEach(function (f) {
+      var layout = f.layout || f.id; // fonts with one layout give one text: try it once
+      if (seen[layout]) return;
+      seen[layout] = 1;
+      var r = ratio(f);
+      if (r !== null) scored.push({ font: f, ratio: r });
+    });
+    scored.sort(function (a, b) { return a.ratio - b.ratio; });
+    var best = scored[0];
+    if (!best || best.ratio >= 0.05 || (now !== null && now - best.ratio <= 0.02)) return null;
+    var sample = String(text).slice(0, 4000);
+    var result = toUnicode(sample, best.font);
+    if (main.indexOf(best.font) === -1 && (result.match(LETTER) || []).length < MORE_LETTERS) return null;
+    for (var i = 1; i < scored.length; i++) {
+      if (scored[i].ratio - best.ratio > CLEARLY_BETTER) break;
+      if (toUnicode(sample, scored[i].font) !== result) return null;
+    }
+    return best.font === current ? null : best.font;
+  }
+
+  return { toUnicode: toUnicode, toLegacy: toLegacy, detectFont: detectFont, chooseFont: chooseFont, _prepare: prepare };
 });

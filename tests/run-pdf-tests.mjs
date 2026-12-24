@@ -15,6 +15,7 @@ const allFonts = {};
 for (const id of ['sulekh', 'hi-sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768', 'hi-bharati-sangam-two', 'hi-shree-dev-0714']) allFonts[id] = font(id);
 P.setConverter(conv, allFonts);
 
+
 const cases = [
   { file: 'sulekh-test.pdf', font: 'sulekh', pages: 2, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો તેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી સારભૂત કથાઓ સાંભળતા હતા. ૧૨૩', page: 0 },
   { file: 'sulekh-with-english.pdf', font: 'sulekh', pages: 1, expect: 'પરમ સુખના મૂળ જેવા અપાર મુનિઓના મંડળો તેમની આગળ બેઠા હતા.\n\nઅને શ્રીનરનારાયણ ભગવાનના મુખકમળથી સારભૂત કથાઓ સાંભળતા હતા. ૧૨૩\nEnglish line 2024' },
@@ -52,6 +53,17 @@ const dandaCases = [
 for (const [inp, id, want] of dandaCases) {
   const got = P.spaceDandas(inp, id);
   if (got === want) pass++; else { fail++; console.log('FAIL danda', JSON.stringify(inp), JSON.stringify(got)); }
+}
+// Font names in a PDF point to the right converter font.
+for (const [name, want] of [
+  ['LMG-Arun,Bold', 'lmg-arun'], ['LMG-Rupen', 'lmg-rupen'], ['TERAFONT-VARUN', 'terafont-varun'], ['TERAFONT-AAKASH', 'terafont-akash'],
+  ['Harikrishna', 'harikrishna'], ['HARI', 'hari'], ['Nilkanth-Bold', 'nilkanth'], ['Nil', 'nil'], ['KAP127', 'kap-127'], ['EKLG-13B', 'eklg-13b'],
+  ['Gopika', 'gopika'], ['Gopika-Bold', 'gopika'], ['GopikaTwo', 'gopika-two'], ['B Bharati GopikaTwo', 'gopika-two'], ['TitleTwo', 'title-two'], ['AlokTwo', 'sms-alok-two'],
+  ['GopikaThreeBold', 'bharti-gopika'], ['BhartiGopika', 'bharti-gopika'], ['Guj_Regular_Bold_SULEKH', 'sulekh'], ['Hin_Devnagri_Bold_SULEKH', 'hi-sulekh'],
+  ['Shree-Guj-0768', 'shree-guj-768'], ['Arial', null], ['Nilgiri', null], ['Fancyful', null]
+]) {
+  const got = P.fontFor(name);
+  if (got === want) pass++; else { fail++; console.log('FAIL font name ' + name + ': want ' + want + ', got ' + got); }
 }
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

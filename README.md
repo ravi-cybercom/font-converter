@@ -3,6 +3,9 @@
 A small browser page that converts text between older non Unicode fonts and
 Unicode, in both directions, for Gujarati and Hindi.
 
+It knows 33 Gujarati fonts and 3 Hindi fonts. The four most used Gujarati fonts
+come first in the list, the others follow under Other Fonts.
+
 Pick the language tab and the font, paste text into the left box (old font) or
 the right box (Unicode), and press the arrow for the direction you want. It
 runs entirely in the browser, with no server.
@@ -16,7 +19,8 @@ the converter. The PDF is read in the browser with pdf.js (Apache 2.0, in
 
 The conversion engine, the page and the PDF reader were written for this
 project. No code or files were taken from any other converter. The character
-tables were worked out from the font files and from watching what a public
+tables were worked out from the font files, from published lists of fonts that share a
+layout, and from watching what a public
 online converter returns, and the output was compared with it so that text
 converts the same way. `docs/HOW-IT-WORKS.md` has the details and the evidence.
 
@@ -62,3 +66,6 @@ node tests/run-pdf-tests.mjs
 Create `js/fonts/<id>.js` with the same fields as the existing fonts (add
 `"script": "devanagari"` and `"lang": "hi"` for a Hindi font), add a `<script>`
 tag for it in `index.html` and its id to the language's list in `js/app.js`.
+
+A font that shares the layout of one already here needs only a line in
+`js/fonts/families.js` and its id in `js/app.js`.

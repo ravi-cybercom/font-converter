@@ -115,6 +115,73 @@ So in Gopika Two કા is `ft`, કં is `fk` and કો is `ftu`. Converted t
 the Gopika Two font reads correctly. The reference lists Gopika Two version 1 and
 version 2; how the two versions differ has not been checked yet.
 
+## The other Gujarati fonts
+
+These were added to follow the four most used fonts. Their tables were read from
+the fonts themselves: every code in the font file was drawn on a chart and each
+drawing was read as Gujarati. No other converter's tables were copied.
+
+| Table | Read from | Also used for |
+|---|---|---|
+| `lmg-arun.js` | LMG Arun | LMG Laxmi, Manoj, Paras, Rupen |
+| `terafont-varun.js` | Terafont Varun | Terafont Akash, Trilochan |
+| `terafont-kinnari.js` | Terafont Kinnari | Terafont Chandan |
+| `harikrishna.js` | Hari | Harikrishna, Ghanshyam, Nilkanth, Nil, Yogi, Amrut, Ankit, Fancy, Muni, Pragji, Sugam, ViragB |
+| `gopika.js` | Gopika | |
+| `kap-127.js` | KAP 127 | |
+| `eklg-13b.js` | EKLG-13B | |
+| `gopika-two.js` | (already here) | Title Two, SMS Alok Two |
+| `bharti-gopika.js` | (already here) | Gopika Two (Arpita), the second version of Gopika Two |
+
+How sure each shared layout is, as marked in `js/fonts/families.js`:
+
+* `glyphs`: the font file was drawn and compared code by code with the table's font.
+* `subset`: only part of the font file was found (Title Two 9 codes, SMS Alok Two
+  34); those codes match.
+* `published`: named in a published list of fonts sharing the layout (for the
+  Harikrishna fonts, anirdesh.com/gujarati/harikrishna-template.php), but the
+  font file itself was not available. Yogi, Pragji and LMG Rupen were checked on
+  the reference demo and match.
+
+Checks: converted text was drawn in the real LMG Arun, Terafont Akash, Hari,
+Kap 127, Gopika and EKLG-13B fonts and read back by eye. The Terafont letters
+agree with the MIT licensed ankitpipalia/terafont-trilochan-converter test set;
+the differences are punctuation and joined letters with two drawings.
+
+The last 3 of the reference's 20 free Gujarati conversions were used for the
+check above, so all 20 are now used. Its limit was not worked around, and the
+REA tool was not needed: the reference converts on its server, so there is no
+code to read.
+
+### One key for a letter and a digit
+
+Terafont, LMG and Kap type ૨ and ર with one key, and ૫ and પ with another
+(`digitLetters`). The key is a digit inside a number (૨૦૨૫, ૧૨/૦૫) and a letter
+elsewhere. A number made only of these keys (૨૫) is read as a number, except પર,
+which is a common word, so ૫૨ alone comes out as પર. A single key alone stays a
+letter.
+
+### Known limits
+
+* The EKLG-13B file has no plain ઇ, so that letter is passed through unchanged.
+  EKLG 10 and 17 may differ from it and are not listed.
+* Two Kap 127 codes (`Ý`, `“`) and one Hari code (`Ë`) draw signs that could not
+  be read with certainty. They are passed through unchanged.
+* The other fonts' files are not in `fonts/`, so the left box shows them only on
+  a computer that has the font. The conversion does not need the font.
+
+### Not added yet
+
+These fonts on the reference's list have no font file or published layout to work
+from: AA Sulekh, Akashganga, Amiga Krishna, Akruti Guj Shyama, Akruti Office
+Shyama, APS GJ Krishna, Apurva Med, Asdigital, ChandraB, Chitra, Clig 001, EKLG
+10, EKLG 17, Gandharv, the Avantika fonts, the Krishna fonts, GJW TT Piyush,
+Giridhar, Gopika version 2, Gopika English, Govinda, Gujarati Lys, Guj_OS, Gurjar
+2000, Gurjari, Hitarth, Kalakar Guj 9, Kalapi, Mani, MG Kaustubh, MMS Chitra, Mon
+Guj 3, Nayan, Nita, Pramukh, Prompt, Sandesh, Saral, Sarika, Shefali, Shirshak,
+Shree Guj 763, Shree Guj7 769, SMS Maruti, Suchitra, Vakil, VDGGJ and Vijaya. With
+a font's file, its table can be read the same way.
+
 ## Showing the left box in the font
 
 `css/style.css` loads `fonts/Sulekh_Gujarati.ttf`, `fonts/Bharti_Gopika_Gujarati.ttf`,
@@ -207,6 +274,12 @@ share one code layout in both scripts (the Gujarati and Hindi versions of a
 family) cannot be told apart this way, so each tab only chooses among its own
 language's fonts. In the tests, 15-word samples made in each font are matched
 to the right font every time.
+
+On the Gujarati tab and in PDFs, `chooseFont` adds caution, since there are many
+similar fonts: the font already picked stays if the text reads well in it, the
+best font must beat every font that would give a different text, and a font
+outside the most used ones needs at least 40 letters. When in doubt the picker is
+left alone.
 
 ## Reading PDFs
 

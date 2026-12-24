@@ -3,7 +3,17 @@
   var fonts = window.GujFonts;
   var conv = window.GujConverter;
   var langs = {
-    gu: { name: 'Gujarati', fonts: ['sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768'] },
+    gu: {
+      name: 'Gujarati',
+      fonts: ['sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768'],
+      // Used now and then: listed after the main fonts.
+      more: [
+        'lmg-arun', 'lmg-laxmi', 'lmg-manoj', 'lmg-paras', 'lmg-rupen',
+        'terafont-varun', 'terafont-akash', 'terafont-chandan', 'terafont-kinnari', 'terafont-trilochan',
+        'harikrishna', 'hari', 'ghanshyam', 'nilkanth', 'nil', 'yogi', 'amrut', 'ankit', 'fancy', 'muni', 'pragji', 'sugam', 'viragb',
+        'gopika', 'gopika-two-arpita', 'title-two', 'sms-alok-two', 'kap-127', 'eklg-13b'
+      ]
+    },
     hi: { name: 'Hindi', fonts: ['hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'] }
   };
 
@@ -18,6 +28,19 @@
     'hi-shree-dev-0714': ['SHREE-DEV-0714', 'Shree-Dev-0714', 'Shree Dev 0714', 'SHREE_DEV_OTF_0714']
   };
 
+  // The other fonts are shown with the copy installed on the computer, if any.
+  var installed = {
+    'lmg-arun': ['LMG-Arun', 'Lohit BKMAN'], 'lmg-laxmi': ['LMG-Laxmi'], 'lmg-manoj': ['LMG-Manoj'], 'lmg-paras': ['LMG-Paras'], 'lmg-rupen': ['LMG-Rupen'],
+    'terafont-varun': ['TERAFONT-VARUN'], 'terafont-akash': ['TERAFONT-AKASH', 'TERAFONT-AAKASH'], 'terafont-chandan': ['TERAFONT-CHANDAN', 'TERAFONT-CHANDANA'],
+    'terafont-kinnari': ['TERAFONT-KINNARI'], 'terafont-trilochan': ['TERAFONT-TRILOCHAN', 'TERAFONT-TRILOCHANA'],
+    'gopika-two-arpita': ['GopikaTwo'], 'title-two': ['TitleTwo'], 'sms-alok-two': ['AlokTwo', 'SMS Alok Two'],
+    'kap-127': ['KAP127', 'KAP 127'], 'eklg-13b': ['EKLG-13B', 'EKLG-13']
+  };
+  function allFonts(l) { return langs[l].fonts.concat(langs[l].more || []); }
+  allFonts('gu').forEach(function (id) {
+    if (!families[id]) families[id] = (installed[id] || []).concat(fonts[id].name);
+  });
+
   var sel = document.getElementById('legacyFont');
   var legacy = document.getElementById('legacy');
   var unicode = document.getElementById('unicode');
@@ -25,13 +48,31 @@
   // Each language keeps its own text and font while the other one is open.
   var drafts = {};
 
-  function fillFonts() {
-    sel.innerHTML = '';
-    langs[lang].fonts.forEach(function (id) {
+  function addGroup(select, label) {
+    var g = document.createElement('optgroup');
+    g.label = label;
+    select.appendChild(g);
+    return g;
+  }
+  function addOptions(parent, ids) {
+    ids.forEach(function (id) {
       var o = document.createElement('option');
       o.value = id; o.textContent = fonts[id].name;
-      sel.appendChild(o);
+      parent.appendChild(o);
     });
+  }
+  var pdfFont = document.getElementById('pdfFont');
+  if (pdfFont) {
+    addOptions(addGroup(pdfFont, 'Gujarati'), langs.gu.fonts);
+    addOptions(addGroup(pdfFont, 'Hindi'), langs.hi.fonts);
+    addOptions(addGroup(pdfFont, 'Other Gujarati Fonts'), langs.gu.more);
+  }
+
+  function fillFonts() {
+    sel.innerHTML = '';
+    if (!langs[lang].more) { addOptions(sel, langs[lang].fonts); return; }
+    addOptions(addGroup(sel, 'Most Used'), langs[lang].fonts);
+    addOptions(addGroup(sel, 'Other Fonts'), langs[lang].more);
   }
 
   var converterView = document.getElementById('converterView');
@@ -76,7 +117,7 @@
     document.querySelectorAll('.lang-name').forEach(function (el) { el.textContent = langs[lang].name; });
     unicode.setAttribute('lang', lang);
     fillFonts();
-    if (fontId && langs[lang].fonts.indexOf(fontId) !== -1) sel.value = fontId;
+    if (fontId && allFonts(lang).indexOf(fontId) !== -1) sel.value = fontId;
     applyFont();
     count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
   }
@@ -186,14 +227,9 @@
   // After a paste, switch the font picker to the font the text looks typed in,
   // when that font is clearly a better fit than the one picked.
   function pickFontFor(text) {
-    var list = langs[lang].fonts.map(function (id) { return fonts[id]; });
-    var best = conv.detectFont(text, list);
-    if (!best || best.font.id === sel.value) return;
-    var current = conv.detectFont(text, [fonts[sel.value]]);
-    if (best.ratio < 0.05 && (!current || current.ratio - best.ratio > 0.02)) {
-      sel.value = best.font.id;
-      applyFont();
-    }
+    var pick = function (ids) { return (ids || []).map(function (id) { return fonts[id]; }); };
+    var font = conv.chooseFont(text, pick(langs[lang].fonts), pick(langs[lang].more), fonts[sel.value]);
+    if (font) { sel.value = font.id; applyFont(); }
   }
   legacy.addEventListener('paste', function () {
     setTimeout(function () { pickFontFor(legacy.value); }, 0);

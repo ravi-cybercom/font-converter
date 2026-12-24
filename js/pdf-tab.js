@@ -9,6 +9,15 @@
   // Which converter font a PDF font name points to. First match wins.
   var FONT_HINTS = [
     [/sulekh/i, function (n) { return /devn|devanag|hin/i.test(n) ? 'hi-sulekh' : 'sulekh'; }],
+    [/^lmg[-\s]*(arun|laxmi|manoj|paras|rupen)/i, function (n, m) { return 'lmg-' + m[1].toLowerCase(); }],
+    [/terafont[-\s]*(varun|akash|chandan|kinnari|trilochan)/i, function (n, m) { return 'terafont-' + m[1].toLowerCase(); }],
+    [/terafont[-\s]*aakash/i, 'terafont-akash'],
+    [/^kap[-\s]*127/i, 'kap-127'],
+    [/^eklg[-\s]*13/i, 'eklg-13b'],
+    [/^(harikrishna|hari|ghanshyam|nilkanth|nil|yogi|amrut|ankit|fancy|muni|pragji|sugam|viragb)(?![a-z])/i, function (n, m) { return m[1].toLowerCase(); }],
+    [/title\s*-?\s*two/i, 'title-two'],
+    [/alok\s*-?\s*two/i, 'sms-alok-two'],
+    [/^gopika(?![a-z\s]*(two|three|2|3))(?![a-z])/i, 'gopika'],
     [/gopika\s*-?\s*two|gopikatwo|gopika2/i, 'gopika-two'],
     [/sangam|kautilya/i, 'hi-bharati-sangam-two'],
     [/amar\s*two|amartwo|bharti|bharati|gopika/i, 'bharti-gopika'],
@@ -27,9 +36,10 @@
   function fontFor(name) {
     if (!name) return null;
     for (var i = 0; i < FONT_HINTS.length; i++) {
-      if (FONT_HINTS[i][0].test(name)) {
+      var m = FONT_HINTS[i][0].exec(name);
+      if (m) {
         var r = FONT_HINTS[i][1];
-        return typeof r === 'function' ? r(name) : r;
+        return typeof r === 'function' ? r(name, m) : r;
       }
     }
     return null;
@@ -184,17 +194,21 @@
     return out;
   }
 
+  // The fonts used most: these need less text to be recognised than the others.
+  var MAIN_FONTS = ['sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768', 'hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'];
+
   // The converter and fonts, when the page has them (tests can set them).
   var convHook = null;
   function setConverter(conv, fonts) { convHook = { conv: conv, fonts: fonts }; }
   // When the PDF's font names say nothing, judge the font from the text itself.
   function fontFromText(marked) {
     var h = convHook || (typeof window !== 'undefined' && window.GujConverter && window.GujFonts ? { conv: window.GujConverter, fonts: window.GujFonts } : null);
-    if (!h || !h.conv.detectFont) return null;
+    if (!h || !h.conv.chooseFont) return null;
     var sample = marked.replace(/\uE000[^\uE001]*\uE001/g, ' ').replace(/[\uE002]/g, ' ').slice(0, 4000);
-    var list = Object.keys(h.fonts).map(function (id) { return h.fonts[id]; });
-    var best = h.conv.detectFont(sample, list);
-    return best && best.ratio < 0.05 ? best.font.id : null;
+    var main = [], more = [];
+    Object.keys(h.fonts).forEach(function (id) { (MAIN_FONTS.indexOf(id) !== -1 ? main : more).push(h.fonts[id]); });
+    var font = h.conv.chooseFont(sample, main, more, null);
+    return font ? font.id : null;
   }
 
   function toUniFor(fontId) {
@@ -268,6 +282,7 @@
   // The danda (।) as each old font stores it.
   var DANDA_CODE = {
     'sulekh': 'ó', 'hi-sulekh': 'ó', 'bharti-gopika': '>', 'gopika-two': '>',
+    'gopika': '>', 'gopika-two-arpita': '>', 'title-two': '>', 'sms-alok-two': '>', 'eklg-13b': '>',
     'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J'
   };
 
