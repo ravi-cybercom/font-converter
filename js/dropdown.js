@@ -17,7 +17,7 @@
     btn.id = id + '-button';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span class="dd-value"></span><svg class="dd-chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.innerHTML = '<span class="dd-value"></span><span class="dd-note"></span><svg class="dd-chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var list = document.createElement('ul');
     list.className = 'dd-list';
     list.id = id + '-list';
@@ -35,9 +35,9 @@
     select.setAttribute('aria-hidden', 'true');
     // A <label for> on the select now names and focuses the button.
     var label = document.querySelector('label[for="' + select.id + '"]');
-    if (label) { label.setAttribute('for', btn.id); btn.setAttribute('aria-label', label.textContent.trim()); }
+    if (label) label.setAttribute('for', btn.id);
 
-    var dd = { select: select, wrap: wrap, btn: btn, list: list, active: -1 };
+    var dd = { select: select, label: label, wrap: wrap, btn: btn, list: list, active: -1 };
     all.push(dd);
 
     btn.addEventListener('click', function () { isOpen(dd) ? close(dd) : open(dd); });
@@ -82,6 +82,10 @@
       if (dd.select !== select) return;
       var o = select.options[select.selectedIndex];
       dd.btn.querySelector('.dd-value').textContent = o ? o.textContent : '';
+      // Two groups can hold a font of the same name, so the group shows too.
+      var group = o && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : '';
+      dd.btn.querySelector('.dd-note').textContent = group;
+      if (dd.label) dd.btn.setAttribute('aria-label', [dd.label.textContent.trim() + ':', o ? o.textContent : '', group].join(' ').trim());
       dd.btn.disabled = select.disabled;
       render(dd);
     });

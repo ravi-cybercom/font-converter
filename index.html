@@ -4,27 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Font Converter</title>
+  <meta name="theme-color" content="#000000">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.ico?v=2" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body>
+  <h1 class="sr-only">Font Converter</h1>
   <header class="global-nav">
     <div class="nav-inner">
       <nav class="tabs" role="tablist" aria-label="Language">
         <span class="tab-indicator" aria-hidden="true"></span>
-        <button type="button" role="tab" class="tab" data-lang="gu" id="tab-gu">Gujarati</button>
-        <button type="button" role="tab" class="tab" data-lang="hi" id="tab-hi">Hindi</button>
-        <button type="button" role="tab" class="tab" data-view="pdf" id="tab-pdf">PDF File</button>
+        <button type="button" role="tab" class="tab" data-lang="gu" id="tab-gu" aria-controls="converterView">Gujarati</button>
+        <button type="button" role="tab" class="tab" data-lang="hi" id="tab-hi" aria-controls="converterView">Hindi</button>
+        <button type="button" role="tab" class="tab" data-view="pdf" id="tab-pdf" aria-controls="pdfView">PDF File</button>
       </nav>
     </div>
   </header>
 
   <main>
-    <div id="converterView">
+    <div id="converterView" role="tabpanel" aria-labelledby="tab-gu">
 
     <section class="workspace" aria-label="Converter">
       <div class="card">
@@ -32,7 +34,7 @@
           <label for="legacyFont" class="card-label"><span class="lang-name">Gujarati</span> Font</label>
           <select id="legacyFont" class="chip-select"></select>
         </div>
-        <textarea id="legacy" class="legacy-text" spellcheck="false" placeholder="Type or paste text in the old font"></textarea>
+        <textarea id="legacy" aria-label="Text in the old font" class="legacy-text" spellcheck="false" placeholder="Type or paste text in the old font"></textarea>
         <div class="card-foot">
           <span id="legacyCount" class="count">0 characters</span>
           <span class="tools">
@@ -43,14 +45,13 @@
       </div>
 
       <div class="actions">
-        <button type="button" id="toUnicode" class="pill pill-primary" title="Convert To Unicode">To Unicode <span aria-hidden="true">→</span></button>
-        <button type="button" id="toLegacy" class="pill pill-ghost" title="Convert To The Selected Font"><span aria-hidden="true">←</span> To Font</button>
+        <button type="button" id="toUnicode" class="pill pill-primary" title="Convert To Unicode">To Unicode <span class="arrow" aria-hidden="true">→</span></button>
+        <button type="button" id="toLegacy" class="pill pill-ghost" title="Convert To The Selected Font"><span class="arrow" aria-hidden="true">←</span> To Font</button>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <label for="unicodeLabel" class="card-label"><span class="lang-name">Gujarati</span> Unicode</label>
-          <select id="unicodeLabel" class="chip-select" disabled><option>Unicode</option></select>
+          <label for="unicode" class="card-label"><span class="lang-name">Gujarati</span> Unicode</label>
         </div>
         <textarea id="unicode" class="unicode-text" spellcheck="false" placeholder="Type or paste Unicode text" lang="gu"></textarea>
         <div class="card-foot">
@@ -64,12 +65,12 @@
     </section>
     </div>
 
-    <div id="pdfView" hidden>
+    <div id="pdfView" role="tabpanel" aria-labelledby="tab-pdf" hidden>
       <section class="pdf-workspace" aria-label="PDF File">
         <div class="card pdf-bar" id="pdfDrop">
           <div class="card-head">
             <span class="card-label">PDF File</span>
-            <p id="pdfStatus" class="drop-status">Choose a PDF or drop it here.</p>
+            <p id="pdfStatus" class="drop-status" role="status">Choose a PDF or drop it here.</p>
             <label class="pill pill-primary pill-small file">
               <input type="file" id="pdfFile" accept="application/pdf,.pdf">
               <span>Choose PDF</span>
@@ -94,7 +95,7 @@
               </optgroup>
             </select>
           </div>
-          <textarea id="pdfText" class="legacy-text" spellcheck="false" placeholder="The PDF's text shows here, line by line"></textarea>
+          <textarea id="pdfText" aria-label="Text from the PDF" class="legacy-text" spellcheck="false" placeholder="The PDF's text shows here, line by line"></textarea>
           <div class="card-foot">
             <span id="pdfTextCount" class="count">0 characters</span>
             <span class="tools">
@@ -107,18 +108,18 @@
       </section>
     </div>
   </main>
+  <p id="live" class="sr-only" role="status"></p>
 
-
-  <script src="js/fonts/sulekh.js?v=36"></script>
-  <script src="js/fonts/bharti-gopika.js?v=36"></script>
-  <script src="js/fonts/gopika-two.js?v=36"></script>
-  <script src="js/fonts/shree-guj-768.js?v=36"></script>
-  <script src="js/fonts/hi-sulekh.js?v=36"></script>
-  <script src="js/fonts/hi-bharati-sangam-two.js?v=36"></script>
-  <script src="js/fonts/hi-shree-dev-0714.js?v=36"></script>
-  <script src="js/converter.js?v=36"></script>
-  <script src="js/app.js?v=36"></script>
-  <script src="js/pdf-tab.js?v=36"></script>
-  <script src="js/dropdown.js?v=36"></script>
+  <script src="js/fonts/sulekh.js?v=37"></script>
+  <script src="js/fonts/bharti-gopika.js?v=37"></script>
+  <script src="js/fonts/gopika-two.js?v=37"></script>
+  <script src="js/fonts/shree-guj-768.js?v=37"></script>
+  <script src="js/fonts/hi-sulekh.js?v=37"></script>
+  <script src="js/fonts/hi-bharati-sangam-two.js?v=37"></script>
+  <script src="js/fonts/hi-shree-dev-0714.js?v=37"></script>
+  <script src="js/converter.js?v=37"></script>
+  <script src="js/app.js?v=37"></script>
+  <script src="js/pdf-tab.js?v=37"></script>
+  <script src="js/dropdown.js?v=37"></script>
 </body>
 </html>

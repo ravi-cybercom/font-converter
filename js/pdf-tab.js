@@ -308,7 +308,7 @@
   // ---- Page wiring ----
   var fonts = window.GujFonts;
   var input = document.getElementById('pdfFile');
-  var drop = document.getElementById('pdfDrop');
+  var view = document.getElementById('pdfView');
   var status = document.getElementById('pdfStatus');
   var out = document.getElementById('pdfText');
   var pick = document.getElementById('pdfFont');
@@ -320,6 +320,12 @@
   function count() {
     var n = Array.from(out.value).length;
     countEl.textContent = n + (n === 1 ? ' character' : ' characters');
+    if (window.GCApp) window.GCApp.syncTools(out);
+  }
+
+  function setStatus(text, isError) {
+    status.textContent = text;
+    status.classList.toggle('error', !!isError);
   }
 
   function showFont() {
@@ -332,14 +338,14 @@
   function handle(file) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      status.textContent = 'That file is not a PDF.';
+      setStatus('That file is not a PDF. Choose a file that ends in .pdf.', true);
       return;
     }
-    status.textContent = 'Reading ' + file.name + '…';
+    setStatus('Reading ' + file.name + '…');
     out.value = ''; count(); lastRead = null;
     file.arrayBuffer().then(function (buf) {
       return readPdf(new Uint8Array(buf), function (n, total) {
-        status.textContent = 'Reading page ' + n + ' of ' + total + '…';
+        setStatus('Reading page ' + n + ' of ' + total + '…');
       });
     }).then(function (res) {
       out.value = res.text; count(); lastRead = res;
@@ -348,34 +354,48 @@
       showFont();
       var pagesTxt = res.pages + (res.pages === 1 ? ' page' : ' pages');
       if (!res.text) {
-        status.textContent = pagesTxt + ' read, but the PDF has no text in it. It may be a scanned image.';
+        setStatus(pagesTxt + ' read, but the PDF has no text in it. It may be a scanned image.', true);
       } else if (id) {
-        status.textContent = pagesTxt + ' read.';
+        setStatus(pagesTxt + ' read.');
       } else {
-        status.textContent = pagesTxt + ' read. Pick the font the PDF was typed in before you convert.';
+        setStatus(pagesTxt + ' read. Pick the font the PDF was typed in before you convert.');
       }
     }).catch(function (err) {
       var msg = err && err.name === 'PasswordException' ? 'This PDF is locked with a password, so its text could not be read.'
         : 'This PDF could not be read.';
-      status.textContent = msg;
+      setStatus(msg, true);
     });
   }
 
   input.addEventListener('change', function () { handle(input.files && input.files[0]); input.value = ''; });
+  // A PDF can be dropped anywhere on the PDF tab. On the other tabs a dropped
+  // file is refused, because the browser would open it in place of the page.
+  function hasFiles(e) {
+    return !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1;
+  }
   ['dragenter', 'dragover'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('dragging'); });
+    window.addEventListener(ev, function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (view.hidden) e.dataTransfer.dropEffect = 'none';
+      else view.classList.add('dragging');
+    });
   });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('dragging'); });
+  window.addEventListener('dragleave', function (e) { if (!e.relatedTarget) view.classList.remove('dragging'); });
+  window.addEventListener('drop', function (e) {
+    view.classList.remove('dragging');
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (!view.hidden) handle(e.dataTransfer.files[0]);
   });
-  drop.addEventListener('drop', function (e) { handle(e.dataTransfer.files && e.dataTransfer.files[0]); });
   out.addEventListener('input', count);
   pick.addEventListener('change', showFont);
   document.getElementById('pdfConvert').addEventListener('click', function () {
-    if (!window.GCApp) return;
+    if (!window.GCApp || window.GCApp.needsText(out)) return;
     // If the text is as read from the PDF, English and numbers in ordinary fonts stay as they are.
     var unchanged = lastRead && lastRead.text === out.value && lastRead.marked !== lastRead.text;
     window.GCApp.openInConverter(out.value, pick.value, unchanged ? function (font, conv) { return convertMarked(lastRead.marked, font, conv); } : null);
   });
   showFont();
+  count();
 })();

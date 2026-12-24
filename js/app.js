@@ -22,6 +22,8 @@
   var legacy = document.getElementById('legacy');
   var unicode = document.getElementById('unicode');
   var lang = 'gu';
+  // Each language keeps its own text and font while the other one is open.
+  var drafts = {};
 
   function fillFonts() {
     sel.innerHTML = '';
@@ -42,6 +44,8 @@
     document.querySelectorAll('.tab').forEach(function (t) {
       var on = view === 'pdf' ? t.getAttribute('data-view') === 'pdf' : t.getAttribute('data-lang') === lang;
       t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && view !== 'pdf') converterView.setAttribute('aria-labelledby', t.id);
     });
     if (view === 'pdf' && history.replaceState) history.replaceState(null, '', '#pdf');
     moveIndicator();
@@ -61,6 +65,12 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
 
   function setLang(next, fontId) {
+    if (next !== lang) {
+      drafts[lang] = { legacy: legacy.value, unicode: unicode.value, font: sel.value };
+      var draft = drafts[next] || { legacy: '', unicode: '', font: null };
+      legacy.value = draft.legacy; unicode.value = draft.unicode;
+      fontId = fontId || draft.font;
+    }
     lang = next;
     showView('converter');
     document.querySelectorAll('.lang-name').forEach(function (el) { el.textContent = langs[lang].name; });
@@ -68,6 +78,7 @@
     fillFonts();
     if (fontId && langs[lang].fonts.indexOf(fontId) !== -1) sel.value = fontId;
     applyFont();
+    count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
   }
 
   function applyFont() {
@@ -81,6 +92,35 @@
   function count(el, out) {
     var n = Array.from(el.value).length;
     document.getElementById(out).textContent = n + (n === 1 ? ' character' : ' characters');
+    syncTools(el);
+  }
+
+  // Copy and Clear only work when their box has text.
+  function syncTools(el) {
+    document.querySelectorAll('[data-copy="' + el.id + '"], [data-clear="' + el.id + '"]').forEach(function (b) {
+      b.disabled = !el.value;
+    });
+  }
+
+  function say(text) {
+    var live = document.getElementById('live');
+    if (live) live.textContent = text;
+  }
+
+  // Shows a result from its first line, and scrolls to it when the boxes are
+  // stacked and it is off the screen.
+  function reveal(el) {
+    el.scrollTop = 0;
+    el.closest('.card').scrollIntoView({ block: 'nearest' });
+    say('Converted');
+  }
+
+  // With nothing to convert, points to the box that needs text and leaves the
+  // other box as it is.
+  function needsText(el) {
+    if (el.value.trim()) return false;
+    el.focus();
+    return true;
   }
 
   document.querySelectorAll('.tab').forEach(function (t) {
@@ -89,10 +129,20 @@
       var next = t.getAttribute('data-lang');
       if (next === lang && converterView && !converterView.hidden) return;
       if (next === lang) { setLang(next, sel.value); return; }
-      legacy.value = ''; unicode.value = '';
-      count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
       setLang(next);
     });
+  });
+
+  // Arrow keys, Home and End move between the tabs.
+  document.querySelector('.tabs').addEventListener('keydown', function (e) {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var at = tabs.indexOf(document.activeElement);
+    var to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    var tab = tabs[(to + tabs.length) % tabs.length];
+    tab.focus();
+    tab.click();
   });
 
   // Shows a spinner on the button while the text converts. The work starts after
@@ -117,16 +167,20 @@
 
   document.getElementById('toUnicode').addEventListener('click', function () {
     var btn = this;
+    if (needsText(legacy)) return;
     busy(btn, function () {
       unicode.value = conv.toUnicode(legacy.value, fonts[sel.value]);
       count(unicode, 'unicodeCount');
+      reveal(unicode);
     });
   });
   document.getElementById('toLegacy').addEventListener('click', function () {
     var btn = this;
+    if (needsText(unicode)) return;
     busy(btn, function () {
       legacy.value = conv.toLegacy(unicode.value, fonts[sel.value]);
       count(legacy, 'legacyCount');
+      reveal(legacy);
     });
   });
   // After a paste, switch the font picker to the font the text looks typed in,
@@ -151,7 +205,7 @@
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       var el = document.getElementById(b.getAttribute('data-copy'));
-      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); };
+      var done = function () { b.textContent = 'Copied'; say('Copied'); setTimeout(function () { b.textContent = 'Copy'; say(''); }, 1200); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(done, function () { el.select(); document.execCommand('copy'); done(); });
       else { el.select(); document.execCommand('copy'); done(); }
     });
@@ -159,13 +213,17 @@
   document.querySelectorAll('[data-clear]').forEach(function (b) {
     b.addEventListener('click', function () {
       var id = b.getAttribute('data-clear');
-      document.getElementById(id).value = '';
-      count(document.getElementById(id), id + 'Count');
+      var el = document.getElementById(id);
+      el.value = '';
+      count(el, id + 'Count');
+      el.focus();
     });
   });
 
   // Used by the PDF tab.
   window.GCApp = {
+    syncTools: syncTools,
+    needsText: needsText,
     familyCss: function (id) {
       return families[id] ? families[id].map(function (f) { return '"' + f + '"'; }).join(', ') + ', serif' : '';
     },
@@ -176,7 +234,7 @@
         legacy.value = text;
         unicode.value = convert ? convert(fonts[sel.value], conv) : conv.toUnicode(text, fonts[sel.value]);
         count(legacy, 'legacyCount'); count(unicode, 'unicodeCount');
-        window.scrollTo(0, 0);
+        reveal(unicode);
       });
     }
   };
