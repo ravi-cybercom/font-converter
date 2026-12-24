@@ -30,9 +30,10 @@
  *   preNukta      code of a nukta glyph typed before its letter.
  *   nuktaRound    nukta code used under ट ठ ड ढ.
  *   signAfter     letter -> { sign: code } for a sign drawn differently after it.
- *   deadFull      write a word-final dead letter as full letter + halant.
  *   l2uSeq        code sequence -> Unicode, read before single codes.
  *   merges        [from, to] replacements applied at the end of legacy -> Unicode.
+ *   tidy          [pattern, codes] replacements on the finished legacy text, for a
+ *                 better fitting glyph of the same sign (a wider િ, another ્ર).
  *
  * The logic was written from scratch after studying how the reference
  * converter behaves; see docs/HOW-IT-WORKS.md.
@@ -45,6 +46,8 @@
 
   var CONS = '[\u0A95-\u0AB9]\u0ABC?';
   var CLUSTER = '(?:' + CONS + '\u0ACD)*' + CONS;
+  // The same with letters joined by a visible halant (a halant kept by ZWNJ).
+  var CLUSTER_Z = '(?:' + CONS + '\u0ACD\u200C?)*' + CONS;
   var MATRA = '[\u0ABE-\u0ACC\u0AE2\u0AE3]';
   var MOD = '[\u0A81-\u0A83]';
 
@@ -149,6 +152,10 @@
 
   function toUnicode(text, font) {
     var res = toUnicodeRaw(text, font);
+    // Fonts with no “ ” glyphs type them as two single quotes.
+    var rev = prepare(font).rev;
+    if (rev['\u201C'] === undefined && rev['\u2018'] !== undefined) res = res.replace(/\u2018\u2018/g, '\u201C');
+    if (rev['\u201D'] === undefined && rev['\u2019'] !== undefined) res = res.replace(/\u2019\u2019/g, '\u201D');
     return font && font.spaceBeforeDanda ? res.replace(DANDA_AFTER_LETTER, '$1 $2') : res;
   }
 
@@ -209,8 +216,10 @@
              .replace(/\u0ABE\u0AC5/g, '\u0AC9');  // ા + ૅ = ૉ
 
     // Pre-base i sign moves after its consonant cluster.
-    var preRe = new RegExp('([' + P_I + P_IA + P_RI + P_RIA + '])(' + CLUSTER + ')', 'g');
+    // The cluster may hold a visible halant (િ + દ્ + ગ is દ્ગિ, not દિ્ગ).
+    var preRe = new RegExp('([' + P_I + P_IA + P_RI + P_RIA + '])(' + CLUSTER_Z + ')', 'g');
     out = out.replace(preRe, function (m, mark, cluster) {
+      cluster = cluster.replace(/\u200C/g, '');
       if (mark === P_I) return cluster + 'િ';
       if (mark === P_IA) return cluster + 'િં';
       if (mark === P_RI) return 'ર્' + cluster + 'િ';
@@ -222,10 +231,10 @@
 
     // Reph glyph comes after the cluster and its vowel signs: ર્ goes before the cluster.
     // All rephs are moved in one pass (a pass per reph made long text slow).
-    var rephRe = new RegExp('(' + CLUSTER + ')((?:' + MATRA + '|' + MOD + ')*)' + P_REPH, 'g');
+    var rephRe = new RegExp('(' + CLUSTER_Z + ')((?:\u0ACD\u200C?)?(?:' + MATRA + '|' + MOD + ')*)' + P_REPH, 'g');
     var guard = 0;
     while (out.indexOf(P_REPH) !== -1 && guard++ < 100) {
-      var next = out.replace(rephRe, function (m, cluster, signs) { return 'ર્' + cluster + signs; });
+      var next = out.replace(rephRe, function (m, cluster, signs) { return 'ર્' + cluster.replace(/\u200C/g, '') + signs; });
       if (next === out) { out = out.replace(new RegExp(P_REPH, 'g'), 'ર્'); } else out = next;
     }
 
@@ -321,6 +330,35 @@
     }
   }
 
+  // Quotes, dashes and brackets the font has no key for. Left as they are, many of
+  // them would draw a letter (in Kruti Dev the " key is ष्), so the nearest sign the
+  // font does have is used. Returns null when there is nothing to change.
+  var STAND_IN = {
+    '\u201C': ['\u2018\u2018', '"'], '\u201D': ['\u2019\u2019', '"'],
+    '\u2018': ["'"], '\u2019': ["'"],
+    '-': ['\u2013', '\u2014'], '\u2013': ['-', '\u2014'], '\u2014': ['\u2013', '-'],
+    '[': ['('], '{': ['('], ']': [')'], '}': [')'],
+    '\u0965': ['\u0964\u0964'], '\u0AE5': ['\u0AE4\u0AE4']
+  };
+  function standIn(p, ch, before) {
+    if (p.rev[ch] !== undefined) return null;
+    var drawn = p.decode[ch], options = STAND_IN[ch];
+    if (ch === '"' || ch === "'") {
+      if (drawn === undefined || drawn === ch) return null;
+      var opens = !before || /[\s(\[{\u2013\u2014\u2018\u201C-]/.test(before);
+      options = ch === "'" ? [opens ? '\u2018' : '\u2019', '\u2019', '\u2018']
+        : opens ? ['\u201C', '\u2018\u2018'] : ['\u201D', '\u2019\u2019'];
+    }
+    if (!options) return null;
+    if (drawn === undefined && /[-\[\]{}]/.test(ch)) return null;
+    if (/[-\u2013\u2014]/.test(ch) && /^[-\u2013\u2014]$/.test(drawn || '')) return null;
+    for (var i = 0; i < options.length; i++) {
+      var codes = options[i].split('').map(function (c) { return p.rev[c]; });
+      if (codes.indexOf(undefined) === -1) return codes.join('');
+    }
+    return null;
+  }
+
   function toLegacy(text, font) {
     var p = prepare(font);
     var f = p.font;
@@ -348,10 +386,11 @@
           else if (anus && p.pre['િં']) { preCode = p.pre['િં']; mods = mods.replace('ં', ''); }
           else preCode = p.pre['િ'] || '';
         }
-        if (dead && f.deadFull) {
-          // a word-final dead letter is written as the full letter + the halant sign
+        if (dead && f.halant) {
+          // a word-final dead letter (જગત્) is written as the full letter + the halant
+          // sign: a half letter on its own looks cut off
           encodePiece(p, cluster + matras + mods, out);
-          out.push(['\u0ACD', f.halant || '\u0ACD']);
+          out.push(['\u0ACD', f.halant]);
         } else encodePiece(p, cluster + (dead ? '\u0ACD' : '') + matras + mods, out);
         if (hasReph) {
           var lastPiece = out.length ? out[out.length - 1][0] : '';
@@ -376,11 +415,13 @@
       } else if (m[8]) {
         result += f.digits === 'ascii' ? String(m[8].charCodeAt(0) - 0x0AE6) : (p.rev[m[8]] || m[8]);
       } else {
-        var ch = m[9];
-        result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
+        var ch = m[9], other = standIn(p, ch, text[m.index - 1]);
+        if (other !== null) result += other;
+        else result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
       }
     }
     result = placeTails(result, f);
+    (f.tidy || []).forEach(function (t) { result = result.replace(new RegExp(t[0], 'g'), t[1]); });
     // A character the font does not have goes back to Devanagari and stays as typed.
     return p.dev ? shiftDown(result) : result;
   }
@@ -457,6 +498,7 @@
     main.concat(more || []).forEach(function (f) {
       var layout = f.layout || f.id; // fonts with one layout give one text: try it once
       if (seen[layout]) return;
+      if (f.sign && String(text).indexOf(f.sign) === -1) return; // told apart only by this code
       seen[layout] = 1;
       var r = ratio(f);
       if (r !== null) scored.push({ font: f, ratio: r });

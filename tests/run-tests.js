@@ -23,6 +23,16 @@ var fxHi = require(path.join(__dirname, 'fixtures-hi.json'));
 ['u2l', 'l2u', 'pairs', 'verify'].forEach(function (k) {
   Object.keys(fxHi[k]).forEach(function (id) { fx[k][id] = fxHi[k][id]; });
 });
+// Three reference outputs are not followed, because the drawn font shows they are wrong:
+// Sulekh and Shree draw ‘ for the " key, so \"ખરું\" would print as ‘ખરું‘, and the
+// Sangam Two code Ù is drawn as द्घ, not द्ध.
+var BETTER = {
+  'sulekh': [['\"¼rï\"', '“¼rï”']], 'shree-guj-768': [['\"M{„\"', '\"\"M{„\'\'']], 'hi-bharati-sangam-two': [['मद्ध', 'मद्घ']]
+};
+function better(id, got, want) {
+  (BETTER[id] || []).forEach(function (b) { if (got !== want && want.indexOf(b[0]) !== -1) want = want.replace(b[0], b[1]); });
+  return want;
+}
 // The reference keeps ':' as a colon when converting back, so a visarga typed as ':' does not round-trip.
 function colonBack(font, text) {
   if (font.u2lExtra && (font.u2lExtra['ઃ'] || font.u2lExtra['ः'])) return text.replace(/[ઃः]/g, ':');
@@ -48,10 +58,11 @@ Object.keys(fonts).forEach(function (id) {
     check(id + ' L->U ' + pair[0], conv.toUnicode(pair[0], font), pair[1]);
   });
   (fx.pairs[id] || []).forEach(function (pair) {
-    check(id + ' code ' + pair[0], conv.toUnicode(pair[0], font), pair[1]);
+    var got = conv.toUnicode(pair[0], font);
+    check(id + ' code ' + pair[0], got, better(id, got, pair[1]));
   });
   (fx.verify && fx.verify[id] || []).forEach(function (t) {
-    if (t.dir === 'u2l') check(id + ' verify U->L ' + t.input, conv.toLegacy(t.input, font), t.output);
+    if (t.dir === 'u2l') { var leg = conv.toLegacy(t.input, font); check(id + ' verify U->L ' + t.input, leg, better(id, leg, t.output)); }
     else check(id + ' verify L->U ' + t.input, conv.toUnicode(t.input, font), t.output);
   });
 });
@@ -170,6 +181,48 @@ Object.keys(fonts).filter(function (id) { return fonts[id].lang === 'hi'; }).for
   check(id + ' numbers', conv.toUnicode(l, fonts[id]), hindi ? d : '1234567890');
   check(id + ' danda', conv.toUnicode(conv.toLegacy('।', fonts[id]), fonts[id]), '।');
   check(id + ' no Gujarati left over', /[\u0A80-\u0AFF]/.test(conv.toLegacy('। ॥ ऽ ॐ ऌ ऍ ॽ', fonts[id])), false);
+});
+
+// Checked against anirdesh.com's converter and the drawn glyphs of the Hari font.
+(function () {
+  var h = fonts.harikrishna;
+  [['sÙ&@', 'સદ્ગુરુ'], ['uÛiTn', 'ઉદ્ઘાટન'], ['sË)', 'સચ્ચી'], ['(d`g', 'દ્ગિ'], ['(nd`v†o', 'નિર્દ્વંદ્વ'], ['km…', 'કર્મીં'], ['vj„', 'વર્જી'],
+   ["''aim\"\"", '“આમ”'], ['k|m f|[m C^', 'ક્રમ ફ્રેમ છ્ર'], ['BI±t', 'ભક્તિ']].forEach(function (t) {
+    check('harikrishna reads ' + t[0], conv.toUnicode(t[0], h).replace(/\u200C/g, ''), t[1]);
+  });
+  [['સદ્ગુરુ', 'sd`g&@'], ['સદ્ગતિ', 'sÙ(t'], ['ભક્તિ', 'BI±t'], ['ન્ત્રિ', 'Iº#i'], ['ત્રિ', '(#i'], ['વૃત્તિ', 'vZ(_i'], ['કર્મીં', 'km…'], ['ક્રમ', 'k|m'],
+   ['જગત્ ', 'jgt` '], ['"આમ" \'તેમ\'', "''aim\"\" 't[m\""], ['(આમ)', '{aim}']].forEach(function (t) {
+    check('harikrishna writes ' + t[0], conv.toLegacy(t[0], h), t[1]);
+  });
+  // Sugam differs from Harikrishna in four joined letters and never writes the shared codes.
+  [['õm', 'ક્રમ'], ['sh>à', 'સહંસ્ર'], ['Ú(Ö', 'દૃષ્ટિ'], ['å[m', 'ફ્રેમ']].forEach(function (t) { check('sugam reads ' + t[0], conv.toUnicode(t[0], fonts.sugam), t[1]); });
+  check('sugam avoids changed codes', /[õàÚå]/.test(conv.toLegacy('સ્ત્રી ઉદ્બોધ ખ્ત ક્રમ', fonts.sugam)), false);
+  check('sugam round trip', conv.toUnicode(conv.toLegacy('સ્ત્રી શાસ્ત્ર ક્રમ દૃષ્ટિ', fonts.sugam), fonts.sugam), 'સ્ત્રી શાસ્ત્ર ક્રમ દૃષ્ટિ');
+})();
+
+// Every letter and common joined letter, with and without reph, vowel signs and
+// anusvara, must survive the round trip in every font.
+(function () {
+  var letters = 'કખગઘચછજઝટઠડઢણતથદધનપફબભમયરલળવશષસહ'.split('').concat(('ક્ષ જ્ઞ ત્ર શ્ર ક્ક ક્ત ક્ય ક્ષ્મ ગ્ન ચ્ચ ચ્છ જ્જ ટ્ટ ટ્ય ઠ્ઠ ડ્ડ ત્ત ત્ત્વ દ્દ દ્ધ ' +
+    'દ્ય દ્વ દ્મ દ્ર દ્ગ દ્ઘ દ્ભ દ્બ ન્ન ન્ત્ર ન્દ્ર પ્ત લ્લ શ્ચ શ્ન શ્વ ષ્ટ ષ્ઠ સ્ત્ર હ્ય હ્મ હ્ન હ્વ છ્ય ક્ર છ્ર જ્ર ટ્ર પ્ર ફ્ર હ્ર ષ્ટ્ર').split(' '));
+  Object.keys(fonts).forEach(function (id) {
+    var bad = [];
+    letters.forEach(function (c) { ['', 'ર્'].forEach(function (r) { ['', 'ા', 'િ', 'ી', 'ુ', 'ૂ', 'ૃ', 'ે', 'ૈ', 'ો', 'ૌ', 'ૅ', 'ૉ', '્'].forEach(function (v) { ['', 'ં'].forEach(function (m) {
+      if (v === '્' && m) return;
+      var t = r + c + v + m;
+      if (fonts[id].lang === 'hi') t = t.replace(/[\u0A80-\u0AFF]/g, function (x) { return String.fromCharCode(x.charCodeAt(0) - 0x180); });
+      if (conv.toUnicode(conv.toLegacy(t, fonts[id]), fonts[id]).replace(/\u200C/g, '') !== t) bad.push(t);
+    }); }); }); });
+    check(id + ' all syllables', bad.slice(0, 10).join(' '), '');
+  });
+})();
+
+// Quotes and brackets a font has no key for never turn into letters.
+Object.keys(fonts).forEach(function (id) {
+  if (/^hi-(agra|shusha|shivaji)/.test(id)) return; // their upper codes are not all known
+  ['"', '“', '”', '[', ']', '{', '}', '–'].forEach(function (c) {
+    check(id + ' sign ' + c, /[\u0900-\u0963\u0A80-\u0AFF]/.test(conv.toUnicode(conv.toLegacy(c, fonts[id]), fonts[id])), false);
+  });
 });
 
 // Terafont, LMG and Kap type ૨ / ર and ૫ / પ with one key: numbers and words both come out right.

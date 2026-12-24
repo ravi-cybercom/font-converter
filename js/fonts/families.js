@@ -36,7 +36,9 @@
     ['fancy', 'Fancy', 'harikrishna', 'published'],
     ['muni', 'Muni', 'harikrishna', 'published'],
     ['pragji', 'Pragji', 'harikrishna', 'published'],
-    ['sugam', 'Sugam', 'harikrishna', 'published'],
+    ['sugam', 'Sugam', 'harikrishna', 'published', {
+      // Four joined letters differ, as the note on anirdesh.com's converter says.
+      l2u: { 'õ': 'ક્ર', 'à': 'સ્ર', 'Ú': 'દૃ', 'å': 'ફ્ર' }, exclude: ['õ', 'à', 'Ú', 'å'], sign: 'õ' }],
     ['viragb', 'ViragB', 'harikrishna', 'published'],
 
     // Hindi. The Kruti Dev fonts differ from each other in the codes above ~,
@@ -98,7 +100,7 @@
         if (diff.numberKeys) copy.digits = 'ascii';
         ['prefer', 'matraSeq', 'vowels', 'u2lExtra'].forEach(function (k) { copy[k] = merged(base[k], diff[k]); });
         copy.exclude = (base.exclude || []).concat(diff.exclude || []);
-        ['digits', 'raRound'].forEach(function (k) { if (diff[k]) copy[k] = diff[k]; });
+        ['digits', 'raRound', 'sign'].forEach(function (k) { if (diff[k]) copy[k] = diff[k]; });
         // Leave out preferred spellings that use a code this font does not have, or
         // that now stands for something else.
         Object.keys(copy.prefer).forEach(function (piece) {

@@ -153,6 +153,42 @@ check above, so all 20 are now used. Its limit was not worked around, and the
 REA tool was not needed: the reference converts on its server, so there is no
 code to read.
 
+### Checked against anirdesh.com
+
+anirdesh.com has its own converters for the Harikrishna fonts (hari-to-unicode.php and
+unicode-to-hari.php). 3,808 syllables were run through both converters, and every
+difference was settled by drawing the codes in the real Hari font. None of its code is
+used here.
+
+Corrected in this converter:
+
+| Code or rule | Before | Now |
+|---|---|---|
+| `Ù` | દ્ન | દ્ગ (same drawing as Gopika Two `N`) |
+| `Û` | દ્ધ | દ્ઘ |
+| `Ë` | not known | ચ્ચ (same drawing as Shree Dev `ƒ`) |
+| Sugam `õ` `à` `Ú` `å` | as Harikrishna | ક્ર સ્ર દૃ ફ્ર, on that site's word: no Sugam font file was found |
+| િ over a half letter + letter | `(` | the wider `I` |
+| ્ર under ક ફ, and under છ ઝ ળ હ | `\` | `|`, and `^` |
+| ર્ીં, ર્જી | `)†`, `J<` | `…`, `j„` |
+
+Kept as it was, because the drawing or the round trip shows that site is wrong: `Ø` is દ (it
+gives દ્ર); `"` and `'` are ’ and ‘; `ú` ૐ, `ˆ` ૅ, `»` ્ન and `Å` શ્ are left unread there; its Hari to
+Unicode page loses the reph on joined letters (`x<` ર્ક્ષ), and its Unicode to Hari page
+writes ર્શ્ર as ર્વ્ર, ર્સ્ર as ર્ષ્ર, ર્હ્ર as ર્સ્ર, (આમ) without brackets, and puts a stray `\` in ક્ષિ and દ્વિ. Its three
+Hindi fonts (Narayan, Sarjudas, Uttam) come out in Gujarati letters.
+
+### Rules corrected in every font
+
+The same check showed gaps in the shared engine, for Gujarati and Hindi alike:
+
+* િ or a reph typed around a visible halant now covers the whole cluster: િ + દ્ + ગ is દ્ગિ, not દિ્ગ.
+* A word-final halant (જગત્, जगत्) is written as the full letter + the halant sign, not as a cut-off half letter.
+* Quotes, dashes and brackets that a font has no key for are written with the nearest
+  sign it has. Before, they came out as letters (`"` drew ष् in Kruti Dev). For Agra, Shusha and
+  Shivaji some signs still have no known code.
+* In Gopika `ì` is દ્ઘ, and in Hindi B Bharati Sangam Two `Ù` is द्घ. Both were read as દ્ધ / द्ध.
+
 ### One key for a letter and a digit
 
 Terafont, LMG and Kap type ૨ and ર with one key, and ૫ and પ with another
@@ -226,7 +262,7 @@ differently:
 * `nuktaRound`: Sangam uses `G` for the nukta under ड ढ and `$` elsewhere.
 * `signAfter`: Hindi Sulekh uses a different ु / ू glyph after ह and after a
   nukta: हु = `Úç`.
-* `deadFull`: a dead letter at the end of a word is the full letter + halant
+* A dead letter at the end of a word is the full letter + halant
   (क् = `»z`, `ÜìU`, `H²$`), as the reference does.
 * `l2uSeq`: a code pair read as one letter (Sangam `§ü` = ई, Shree `B©` = ई).
 * `merges`: ए + े = ऐ (Sulekh and Sangam type ऐ that way).
@@ -306,6 +342,8 @@ Surekh; their files were not checked.
 
 ## Known differences from the reference
 
+* The `"` key of Sulekh and Shree draws ‘, so "ખરું" is written with “ ” or ‘‘ ’’. The reference leaves `"`, which prints as ‘ખરું‘.
+* The reference reads `Ù` in B Bharati Sangam Two as द्ध. The font draws द्घ.
 * The reference moves a reph glyph across a space when the glyph has no letter
   before it (for example when a stray reph starts a word). This converter keeps
   a stray reph where it is. Ordinary text is not affected.
