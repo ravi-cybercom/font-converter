@@ -299,7 +299,7 @@ fonts, Arjun, Aryan 2, Aseem, Atam, B Bharati Kautilya, Sahaj Two and Shweta Two
 Bharatvani, Bhaskar, Dipti 019, DV Divya, DV Divya E, DV ME Shree 0701, Gem Light, Hemant,
 HT Chanakya, Jagran, Kautilya, Krishna, Kundli, Liza, the Marathi fonts, MH Purvi, the
 Millennium fonts, New Delhi, Pushti Mohan, Richa, Saral, Sarjudas, SMS Kautilya, Subak,
-Sulekh's second version, Yogesh Web, and the second versions of Chanakya, Shivaji and
+Yogesh Web, and the second versions of Chanakya, Shivaji and
 Shree Dev 0714. DV ME Shree 0709 is probably the DV Shree 0709 listed here, but that is
 not confirmed. Fonts called DVW TT Surekh or SD TT Surekh should be tried with DV TT
 Surekh; their files were not checked.
