@@ -24,7 +24,9 @@
  * Extra options they use:
  *   tail / tails  a glyph typed after a letter (the hook of क, the foot of ट);
  *                 signs listed in `inner` are typed before it, `solo` signs only
- *                 when they come straight after it, and `drop` removes it.
+ *                 when they come straight after it, and `drop` removes it. With
+ *                 `first`, the hook changes the letter before it (Walkman iQ = फ),
+ *                 so signs between them are read after the hook.
  *   preNukta      code of a nukta glyph typed before its letter.
  *   nuktaRound    nukta code used under ट ठ ड ढ.
  *   signAfter     letter -> { sign: code } for a sign drawn differently after it.
@@ -170,6 +172,10 @@
   function toUnicodeRaw(text, font) {
     var p = prepare(font);
     font = p.font;
+    if (font.tail && font.tail.first) {
+      var hook = new RegExp('((?:' + font.tail.inner.map(esc).join('|') + ')+)' + esc(font.tail.code), 'g');
+      text = text.replace(hook, font.tail.code + '$1');
+    }
     var out = '';
     var seq = font.l2uSeq || {};
     var seqKeys = Object.keys(seq).sort(function (a, b) { return b.length - a.length; });
@@ -374,7 +380,9 @@
         result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
       }
     }
-    return placeTails(result, f);
+    result = placeTails(result, f);
+    // A character the font does not have goes back to Devanagari and stays as typed.
+    return p.dev ? shiftDown(result) : result;
   }
 
   // Some fonts draw the right-hand part of a letter (the hook of क, the foot of ट)

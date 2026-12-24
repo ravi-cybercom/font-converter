@@ -60,7 +60,10 @@ for (const [name, want] of [
   ['Harikrishna', 'harikrishna'], ['HARI', 'hari'], ['Nilkanth-Bold', 'nilkanth'], ['Nil', 'nil'], ['KAP127', 'kap-127'], ['EKLG-13B', 'eklg-13b'],
   ['Gopika', 'gopika'], ['Gopika-Bold', 'gopika'], ['GopikaTwo', 'gopika-two'], ['B Bharati GopikaTwo', 'gopika-two'], ['TitleTwo', 'title-two'], ['AlokTwo', 'sms-alok-two'],
   ['GopikaThreeBold', 'bharti-gopika'], ['BhartiGopika', 'bharti-gopika'], ['Guj_Regular_Bold_SULEKH', 'sulekh'], ['Hin_Devnagri_Bold_SULEKH', 'hi-sulekh'],
-  ['Shree-Guj-0768', 'shree-guj-768'], ['Arial', null], ['Nilgiri', null], ['Fancyful', null]
+  ['Shree-Guj-0768', 'shree-guj-768'], ['KrutiDev010', 'hi-kruti-dev-010'], ['Kruti Dev 020 Bold', 'hi-kruti-dev-020'], ['KrutiDev016', 'hi-kruti-dev-010'], ['DevLys010', 'hi-devlys-010'],
+  ['Walkman-Chanakya-905', 'hi-walkman-chanakya'], ['Chanakya', 'hi-chanakya'], ['HTChanakya', null], ['DV-TTSurekh-Normal', 'hi-dv-tt-surekh'], ['DVBW-TTYogeshEN-Bold', 'hi-dvb-tt-yogesh-en'],
+  ['SHREE-DEV-0709', 'hi-shree-dev-0709'], ['Shree-Dev7-0712', 'hi-shree-dev7-0712'], ['SHREE-DEV-0714', 'hi-shree-dev-0714'], ['Shusha02', 'hi-shusha-02'], ['Shusha', 'hi-shusha'], ['Shivaji01', 'hi-shivaji-01'], ['Agra', 'hi-agra'],
+  ['Arial', null], ['Nilgiri', null], ['Fancyful', null]
 ]) {
   const got = P.fontFor(name);
   if (got === want) pass++; else { fail++; console.log('FAIL font name ' + name + ': want ' + want + ', got ' + got); }

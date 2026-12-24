@@ -14,7 +14,18 @@
         'gopika', 'gopika-two-arpita', 'title-two', 'sms-alok-two', 'kap-127', 'eklg-13b'
       ]
     },
-    hi: { name: 'Hindi', fonts: ['hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'] }
+    hi: {
+      name: 'Hindi',
+      fonts: ['hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'],
+      more: [
+        'hi-kruti-dev-010', 'hi-kruti-dev-020', 'hi-kruti-dev-040', 'hi-kruti-dev-050', 'hi-kruti-dev-060', 'hi-kruti-dev-080', 'hi-kruti-dev-140',
+        'hi-devlys-010', 'hi-devlys-020', 'hi-devlys-030', 'hi-agra',
+        'hi-chanakya', 'hi-walkman-chanakya',
+        'hi-shree-dev-0708', 'hi-shree-dev-0709', 'hi-shree-dev-0710', 'hi-shree-dev7-0708', 'hi-shree-dev7-0709', 'hi-shree-dev7-0712',
+        'hi-dv-tt-surekh', 'hi-dv-tt-yogesh', 'hi-dvb-tt-yogesh-en', 'hi-dv-tt-ganesh', 'hi-dv-shree-0709',
+        'hi-shusha', 'hi-shusha-02', 'hi-shusha-05', 'hi-shivaji-01', 'hi-shivaji-02', 'hi-shivaji-05'
+      ]
+    }
   };
 
   // Font family names the legacy fonts install under, tried in order.
@@ -34,10 +45,16 @@
     'terafont-varun': ['TERAFONT-VARUN'], 'terafont-akash': ['TERAFONT-AKASH', 'TERAFONT-AAKASH'], 'terafont-chandan': ['TERAFONT-CHANDAN', 'TERAFONT-CHANDANA'],
     'terafont-kinnari': ['TERAFONT-KINNARI'], 'terafont-trilochan': ['TERAFONT-TRILOCHAN', 'TERAFONT-TRILOCHANA'],
     'gopika-two-arpita': ['GopikaTwo'], 'title-two': ['TitleTwo'], 'sms-alok-two': ['AlokTwo', 'SMS Alok Two'],
-    'kap-127': ['KAP127', 'KAP 127'], 'eklg-13b': ['EKLG-13B', 'EKLG-13']
+    'kap-127': ['KAP127', 'KAP 127'], 'eklg-13b': ['EKLG-13B', 'EKLG-13'],
+    'hi-chanakya': ['Chanakya'], 'hi-walkman-chanakya': ['Walkman-Chanakya-905', 'Walkman-Chanakya905', 'W-C905N'],
+    'hi-shree-dev-0708': ['SHREE-DEV-0708'], 'hi-shree-dev-0709': ['SHREE-DEV-0709'], 'hi-shree-dev-0710': ['SHREE-DEV-0710'],
+    'hi-shree-dev7-0708': ['SHREE-DEV7-0708'], 'hi-shree-dev7-0709': ['SHREE-DEV7-0709'], 'hi-shree-dev7-0712': ['SHREE-DEV7-0712'],
+    'hi-dv-tt-surekh': ['DV-TTSurekh', 'DVB-TTSurekh', 'DVW-TTSurekh'], 'hi-dv-tt-yogesh': ['DV-TTYogesh', 'DVB-TTYogesh', 'DVW-TTYogesh'],
+    'hi-dvb-tt-yogesh-en': ['DVB-TTYogeshEN', 'DV-TTYogeshEN'], 'hi-dv-tt-ganesh': ['DV-TTGanesh', 'DVB-TTGanesh'], 'hi-dv-shree-0709': ['DV-SHREE-0709'],
+    'hi-shusha-02': ['Shusha02'], 'hi-shusha-05': ['Shusha05'], 'hi-shivaji-01': ['Shivaji01'], 'hi-shivaji-02': ['Shivaji02'], 'hi-shivaji-05': ['Shivaji05']
   };
   function allFonts(l) { return langs[l].fonts.concat(langs[l].more || []); }
-  allFonts('gu').forEach(function (id) {
+  allFonts('gu').concat(allFonts('hi')).forEach(function (id) {
     if (!families[id]) families[id] = (installed[id] || []).concat(fonts[id].name);
   });
 
@@ -66,6 +83,7 @@
     addOptions(addGroup(pdfFont, 'Gujarati'), langs.gu.fonts);
     addOptions(addGroup(pdfFont, 'Hindi'), langs.hi.fonts);
     addOptions(addGroup(pdfFont, 'Other Gujarati Fonts'), langs.gu.more);
+    addOptions(addGroup(pdfFont, 'Other Hindi Fonts'), langs.hi.more);
   }
 
   function fillFonts() {

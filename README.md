@@ -3,8 +3,8 @@
 A small browser page that converts text between older non Unicode fonts and
 Unicode, in both directions, for Gujarati and Hindi.
 
-It knows 33 Gujarati fonts and 3 Hindi fonts. The four most used Gujarati fonts
-come first in the list, the others follow under Other Fonts.
+It knows 33 Gujarati fonts and 33 Hindi fonts. The most used ones (four Gujarati,
+three Hindi) come first in the list, the others follow under Other Fonts.
 
 Pick the language tab and the font, paste text into the left box (old font) or
 the right box (Unicode), and press the arrow for the direction you want. It
@@ -18,7 +18,8 @@ the converter. The PDF is read in the browser with pdf.js (Apache 2.0, in
 ## How it was built
 
 The conversion engine, the page and the PDF reader were written for this
-project. No code or files were taken from any other converter. The character
+project. No code was taken from any other converter. The upper codes of the Shusha
+table come from the MIT licensed krutiextract project (`docs/licenses/`). The other character
 tables were worked out from the font files, from published lists of fonts that share a
 layout, and from watching what a public
 online converter returns, and the output was compared with it so that text

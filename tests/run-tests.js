@@ -12,7 +12,8 @@ var fonts = {
   'hi-shree-dev-0714': require('../js/fonts/hi-shree-dev-0714.js')
 };
 // Fonts read from their drawn glyphs, and the fonts that share their layouts.
-['lmg-arun', 'terafont-varun', 'terafont-kinnari', 'harikrishna', 'gopika', 'kap-127', 'eklg-13b'].forEach(function (id) {
+['lmg-arun', 'terafont-varun', 'terafont-kinnari', 'harikrishna', 'gopika', 'kap-127', 'eklg-13b',
+ 'hi-kruti-dev-010', 'hi-chanakya', 'hi-walkman-chanakya', 'hi-dv-tt-surekh', 'hi-shusha'].forEach(function (id) {
   fonts[id] = require('../js/fonts/' + id + '.js');
 });
 var families = require('../js/fonts/families.js');
@@ -108,25 +109,28 @@ check('sulekh danda unchanged', conv.toUnicode('ÌÌó', fonts['sulekh']), 'ન�
     }
   });
 
-  // Among all the Gujarati fonts: the choice may be 'not sure' (null), never a wrong
+  // Among all fonts of a language: the choice may be 'not sure' (null), never a wrong
   // text, and the font already picked must stay when it is the right one.
-  var gu = Object.keys(fonts).filter(function (k) { return fonts[k].lang !== 'hi'; });
+  ['gu', 'hi'].forEach(function (lang) {
+  var gu = Object.keys(fonts).filter(function (k) { return (fonts[k].lang === 'hi') === (lang === 'hi'); });
+  var firstMain = lang === 'hi' ? 'hi-sulekh' : 'sulekh', secondMain = lang === 'hi' ? 'hi-shree-dev-0714' : 'bharti-gopika';
   var main = gu.filter(function (k) { return MAIN.indexOf(k) !== -1; }).map(function (k) { return fonts[k]; });
   var more = gu.filter(function (k) { return MAIN.indexOf(k) === -1; }).map(function (k) { return fonts[k]; });
   var found = 0, tries = 0;
   gu.forEach(function (id) {
     var f = fonts[id];
-    for (var i = 0; i + 15 <= words.gu.length; i += 15) {
-      var t = conv.toLegacy(words.gu.slice(i, i + 15).join(' '), f), want = conv.toUnicode(t, f);
-      var other = fonts[id === 'sulekh' ? 'bharti-gopika' : 'sulekh'];
+    for (var i = 0; i + 15 <= words[lang].length; i += 15) {
+      var t = conv.toLegacy(words[lang].slice(i, i + 15).join(' '), f), want = conv.toUnicode(t, f);
+      var other = fonts[id === firstMain ? secondMain : firstMain];
       var c = conv.chooseFont(t, main, more, other);
       tries++;
       if (c) { found++; check('choose ' + id + ' words ' + i, conv.toUnicode(t, c), want); }
       check('keep ' + id + ' words ' + i, conv.chooseFont(t, main, more, f), null);
     }
   });
-  check('choose finds most samples', found / tries > 0.6, true);
-  console.log('font found for ' + found + ' of ' + tries + ' samples, the rest left as picked');
+  check('choose finds most samples ' + lang, found / tries > 0.6, true);
+  console.log('font found for ' + found + ' of ' + tries + ' samples (' + lang + '), the rest left as picked');
+  });
 })();
 
 // Text typed by hand from the drawn glyph charts, not made with toLegacy.
@@ -150,6 +154,23 @@ check('sulekh danda unchanged', conv.toUnicode('ÌÌó', fonts['sulekh']), 'ન�
   };
   Object.keys(seen).forEach(function (id) { check(id + ' demo output', conv.toUnicode(seen[id], fonts[id]), text); });
 })();
+
+// Hindi typed by hand from the drawn glyph charts, not made with toLegacy.
+[
+  ['hi-kruti-dev-010', 'Hkkjr', 'भारत'], ['hi-kruti-dev-010', 'fgUnh', 'हिन्दी'], ['hi-kruti-dev-010', '/keZ', 'धर्म'], ['hi-kruti-dev-010', 'Nk=', 'छात्र'],
+  ['hi-kruti-dev-010', 'ƒ„…', '१२३'], ['hi-kruti-dev-020', '„…†', '१२३'], ['hi-kruti-dev-020', 'Mƒ', 'डॉ'], ['hi-kruti-dev-040', '‚ƒ', '०१'],
+  ['hi-kruti-dev-050', '123', '१२३'], ['hi-kruti-dev-080', '123ƒ„…', '१२३123'], ['hi-kruti-dev-140', '123', '१२३'], ['hi-devlys-010', 'fgUnh', 'हिन्दी'],
+  ['hi-agra', 'Nk=k', 'छात्र'], ['hi-chanakya', '·¤', 'क'], ['hi-chanakya', '·ð¤', 'के'], ['hi-dv-tt-surekh', 'Eò', 'क'], ['hi-dv-tt-surekh', 'EÖò', 'कु'],
+  ['hi-dv-tt-yogesh', '123', '१२३'], ['hi-dvb-tt-yogesh-en', '123', '123']
+].forEach(function (t) { check(t[0] + ' chart ' + t[2], conv.toUnicode(t[1], fonts[t[0]]).replace(/\u200C/g, ''), t[2]); });
+
+// The fonts with Hindi numbers keep them, and nothing is left in the engine's own block.
+Object.keys(fonts).filter(function (id) { return fonts[id].lang === 'hi'; }).forEach(function (id) {
+  var d = '१२३४५६७८९०', l = conv.toLegacy(d, fonts[id]), hindi = conv.toUnicode('123', fonts[id]) === '१२३' || /[^0-9]/.test(l);
+  check(id + ' numbers', conv.toUnicode(l, fonts[id]), hindi ? d : '1234567890');
+  check(id + ' danda', conv.toUnicode(conv.toLegacy('।', fonts[id]), fonts[id]), '।');
+  check(id + ' no Gujarati left over', /[\u0A80-\u0AFF]/.test(conv.toLegacy('। ॥ ऽ ॐ ऌ ऍ ॽ', fonts[id])), false);
+});
 
 // Terafont, LMG and Kap type ૨ / ર and ૫ / પ with one key: numbers and words both come out right.
 ['lmg-arun', 'terafont-varun', 'terafont-kinnari', 'kap-127'].forEach(function (id) {

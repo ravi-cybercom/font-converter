@@ -22,6 +22,18 @@
     [/sangam|kautilya/i, 'hi-bharati-sangam-two'],
     [/amar\s*two|amartwo|bharti|bharati|gopika/i, 'bharti-gopika'],
     [/shree.?guj/i, 'shree-guj-768'],
+    [/kruti\s*-?\s*dev[-_\s]*(\d{3})?/i, function (n, m) { return 'hi-kruti-dev-' + (/^(010|020|040|050|060|080|140)$/.test(m[1]) ? m[1] : '010'); }],
+    [/devlys[-_\s]*(\d{3})?/i, function (n, m) { return 'hi-devlys-' + (/^(010|020|030)$/.test(m[1]) ? m[1] : '010'); }],
+    [/^agra(?![a-z])/i, 'hi-agra'],
+    [/walkman[-_\s]*chanakya/i, 'hi-walkman-chanakya'],
+    [/^chanakya(?![a-z])/i, 'hi-chanakya'],
+    [/^dv[bw]?w?[-_\s]*tt[-_\s]*yogesh\s*en/i, 'hi-dvb-tt-yogesh-en'],
+    [/^dv[bw]?w?[-_\s]*tt[-_\s]*(surekh|yogesh|ganesh)(?!\s*en)/i, function (n, m) { return 'hi-dv-tt-' + m[1].toLowerCase(); }],
+    [/^dv[-_\s]*shree[-_\s]*07/i, 'hi-dv-shree-0709'],
+    [/^shusha[-_\s]*(02|05)?(?!\d)/i, function (n, m) { return 'hi-shusha' + (m[1] ? '-' + m[1] : ''); }],
+    [/^shivaji[-_\s]*(01|02|05)(?!\d)/i, function (n, m) { return 'hi-shivaji-' + m[1]; }],
+    [/shree.?dev[-_\s]*(0708|0709|0710)/i, function (n, m) { return 'hi-shree-dev-' + m[1]; }],
+    [/shree.?dev7[-_\s]*(0708|0709|0712)/i, function (n, m) { return 'hi-shree-dev7-' + m[1]; }],
     [/shree.?dev/i, 'hi-shree-dev-0714']
   ];
 
@@ -283,8 +295,14 @@
   var DANDA_CODE = {
     'sulekh': 'ó', 'hi-sulekh': 'ó', 'bharti-gopika': '>', 'gopika-two': '>',
     'gopika': '>', 'gopika-two-arpita': '>', 'title-two': '>', 'sms-alok-two': '>', 'eklg-13b': '>',
-    'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J'
+    'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J',
+    'hi-chanakya': 'Ð', 'hi-walkman-chanakya': 'A'
   };
+  ['010', '020', '040', '050', '060', '080', '140'].forEach(function (n) { DANDA_CODE['hi-kruti-dev-' + n] = 'A'; });
+  ['hi-devlys-010', 'hi-devlys-020', 'hi-devlys-030', 'hi-agra'].forEach(function (id) { DANDA_CODE[id] = 'A'; });
+  ['-0708', '-0709', '-0710', '7-0708', '7-0709', '7-0712'].forEach(function (n) { DANDA_CODE['hi-shree-dev' + n] = '&'; });
+  ['hi-dv-tt-surekh', 'hi-dv-tt-yogesh', 'hi-dvb-tt-yogesh-en', 'hi-dv-tt-ganesh', 'hi-dv-shree-0709'].forEach(function (id) { DANDA_CODE[id] = '*'; });
+  ['hi-shusha', 'hi-shusha-02', 'hi-shusha-05'].forEach(function (id) { DANDA_CODE[id] = '.'; });
 
   // PDFs place the verse marks ।। a little closer or further from the word
   // before them, so some lines came out with a space and some without. Every ।।

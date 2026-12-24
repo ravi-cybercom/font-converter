@@ -233,6 +233,77 @@ differently:
 * In Sulekh, when a reph sits on a syllable that ends in ं, the anusvara goes on
   the reph glyph (कार्यों = `»âÒíõ`), as the reference does.
 
+## The other Hindi fonts
+
+The Hindi demo conversions were already used up, so none of these fonts was run on
+the reference. Their tables come from the fonts themselves: every code was drawn on
+a chart and read as Hindi.
+
+| Table | Read from | Also used for |
+|---|---|---|
+| `hi-kruti-dev-010.js` | Kruti Dev 010 | Kruti Dev 020, 040, 050, 060, 080, 140, DevLys 010, 020, 030, Agra |
+| `hi-chanakya.js` | Chanakya | |
+| `hi-walkman-chanakya.js` | Walkman Chanakya | |
+| `hi-dv-tt-surekh.js` | DV TT Surekh | DV TT Yogesh, DV TT Ganesh, DVB TT Yogesh EN, DV Shree 0709 |
+| `hi-shusha.js` | Shusha's character map and krutiextract | Shusha 02, 05, Shivaji 01, 02, 05 |
+| `hi-shree-dev-0714.js` | (already here) | Shree Dev 0708, 0709, 0710, Shree Dev7 0708, 0709, 0712 |
+
+`js/fonts/families.js` marks how sure each shared layout is:
+
+* `glyphs`: the font file was drawn and compared code by code.
+* `chart`: only a published character map of the codes `!` to `z` was compared
+  (Agra, DV TT Yogesh, DVB TT Yogesh EN, Shusha 02 and 05, Shivaji 01, 02, 05). For
+  Agra the codes above `~` are passed through unchanged. For the Shusha and Shivaji
+  fonts they are assumed to match krutiextract's Shusha table.
+* `published`: named in a published list only (Shree Dev 0708, DV TT Ganesh).
+
+### The Kruti Dev fonts are not identical
+
+The letters on the ordinary keys are the same, but some codes differ, mostly numbers:
+
+| Font | Number keys draw | Codes from `ƒ` on draw |
+|---|---|---|
+| Kruti Dev 010, DevLys 010 | 123 | १२३ |
+| Kruti Dev 020, DevLys 020 | १२३ | ॉ then १२३, one code later |
+| Kruti Dev 040, 060 | 123 | १२३ |
+| Kruti Dev 050 | १२३ | joined letters |
+| Kruti Dev 080, 140 | १२३ | 123 |
+| DevLys 030 | १२३ | १२३ |
+
+The other differences (for example `Ä` is ध in 020 and घ elsewhere, `«` is िं in
+040 and 140) are listed with each font in `families.js`.
+
+Chanakya and the DV fonts have spacer codes that are typed after wide letters such as
+क and फ (`·¤`, `Eò`). They are ignored when reading and written back when converting to
+the font, with signs such as ु placed before them (`EÖò` = कु).
+
+Checks: converted text was drawn with the real glyphs of Kruti Dev 020 to 140, DevLys
+020 and 030, Chanakya, Walkman Chanakya, DV TT Surekh, DV Shree 0709 and Shree Dev
+0709 and read back by eye.
+
+### Known limits
+
+* Shusha, Shivaji, Agra, Chanakya and DVB TT Yogesh EN are given English numbers, so
+  १२३ typed into them comes back as 123.
+* The Shivaji character maps show no । key, so । is left as it is.
+* In the Kruti Dev 140 file that was checked, ष् is drawn very narrow. The code is right.
+* In DV Shree 0709 the dot of ज़ and ख़ sits a little to the right.
+* A few codes could not be read and are passed through unchanged: `Ú` and `ð` in
+  Kruti Dev 010, 15 in Walkman Chanakya, 12 in Chanakya and 4 in DV TT Surekh.
+
+### Not added yet
+
+No usable font file or openly licensed table was found for: Aditi, Ajay, Akhil, Akruti
+Dev Priya, Aman, Amar, Amar Ujala, Amit, Ankit, Anmol, Annapurna, Anubhuti, the APS DV
+fonts, Arjun, Aryan 2, Aseem, Atam, B Bharati Kautilya, Sahaj Two and Shweta Two,
+Bharatvani, Bhaskar, Dipti 019, DV Divya, DV Divya E, DV ME Shree 0701, Gem Light, Hemant,
+HT Chanakya, Jagran, Kautilya, Krishna, Kundli, Liza, the Marathi fonts, MH Purvi, the
+Millennium fonts, New Delhi, Pushti Mohan, Richa, Saral, Sarjudas, SMS Kautilya, Subak,
+Sulekh's second version, Yogesh Web, and the second versions of Chanakya, Shivaji and
+Shree Dev 0714. DV ME Shree 0709 is probably the DV Shree 0709 listed here, but that is
+not confirmed. Fonts called DVW TT Surekh or SD TT Surekh should be tried with DV TT
+Surekh; their files were not checked.
+
 ## Known differences from the reference
 
 * The reference moves a reph glyph across a space when the glyph has no letter
@@ -275,7 +346,7 @@ family) cannot be told apart this way, so each tab only chooses among its own
 language's fonts. In the tests, 15-word samples made in each font are matched
 to the right font every time.
 
-On the Gujarati tab and in PDFs, `chooseFont` adds caution, since there are many
+On both language tabs and in PDFs, `chooseFont` adds caution, since there are many
 similar fonts: the font already picked stays if the text reads well in it, the
 best font must beat every font that would give a different text, and a font
 outside the most used ones needs at least 40 letters. When in doubt the picker is
