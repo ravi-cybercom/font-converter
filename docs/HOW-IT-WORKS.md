@@ -175,8 +175,9 @@ Corrected in this converter:
 Kept as it was, because the drawing or the round trip shows that site is wrong: `Ø` is દ (it
 gives દ્ર); `"` and `'` are ’ and ‘; `ú` ૐ, `ˆ` ૅ, `»` ્ન and `Å` શ્ are left unread there; its Hari to
 Unicode page loses the reph on joined letters (`x<` ર્ક્ષ), and its Unicode to Hari page
-writes ર્શ્ર as ર્વ્ર, ર્સ્ર as ર્ષ્ર, ર્હ્ર as ર્સ્ર, (આમ) without brackets, and puts a stray `\` in ક્ષિ and દ્વિ. Its three
-Hindi fonts (Narayan, Sarjudas, Uttam) come out in Gujarati letters.
+writes ર્શ્ર as ર્વ્ર, ર્સ્ર as ર્ષ્ર, ર્હ્ર as ર્સ્ર, leaves ( ) as they are, which the font draws as િ and ી, and puts a stray `\` in ક્ષિ and દ્વિ. Its three
+Hindi fonts (Narayan, Sarjudas, Uttam) come out in Gujarati letters, and Hindi Unicode text is not converted at all.
+In the final run its two pages lost 278 of the 3,808 syllables on a round trip; this converter lost none.
 
 ### Rules corrected in every font
 
