@@ -115,6 +115,110 @@ So in Gopika Two કા is `ft`, કં is `fk` and કો is `ftu`. Converted t
 the Gopika Two font reads correctly. The reference lists Gopika Two version 1 and
 version 2; how the two versions differ has not been checked yet.
 
+## The other Gujarati fonts
+
+These were added to follow the four most used fonts. Their tables were read from
+the fonts themselves: every code in the font file was drawn on a chart and each
+drawing was read as Gujarati. No other converter's tables were copied.
+
+| Table | Read from | Also used for |
+|---|---|---|
+| `lmg-arun.js` | LMG Arun | LMG Laxmi, Manoj, Paras, Rupen |
+| `terafont-varun.js` | Terafont Varun | Terafont Akash, Trilochan |
+| `terafont-kinnari.js` | Terafont Kinnari | Terafont Chandan |
+| `harikrishna.js` | Hari | Harikrishna, Ghanshyam, Nilkanth, Nil, Yogi, Amrut, Ankit, Fancy, Muni, Pragji, Sugam, ViragB |
+| `gopika.js` | Gopika | |
+| `kap-127.js` | KAP 127 | |
+| `eklg-13b.js` | EKLG-13B | |
+| `gopika-two.js` | (already here) | Title Two, SMS Alok Two |
+| `bharti-gopika.js` | (already here) | Gopika Two (Arpita), the second version of Gopika Two |
+
+How sure each shared layout is, as marked in `js/fonts/families.js`:
+
+* `glyphs`: the font file was drawn and compared code by code with the table's font.
+* `subset`: only part of the font file was found (Title Two 9 codes, SMS Alok Two
+  34); those codes match.
+* `published`: named in a published list of fonts sharing the layout (for the
+  Harikrishna fonts, anirdesh.com/gujarati/harikrishna-template.php), but the
+  font file itself was not available. Yogi, Pragji and LMG Rupen were checked on
+  the reference demo and match.
+
+Checks: converted text was drawn in the real LMG Arun, Terafont Akash, Hari,
+Kap 127, Gopika and EKLG-13B fonts and read back by eye. The Terafont letters
+agree with the MIT licensed ankitpipalia/terafont-trilochan-converter test set;
+the differences are punctuation and joined letters with two drawings.
+
+The last 3 of the reference's 20 free Gujarati conversions were used for the
+check above, so all 20 are now used. Its limit was not worked around, and the
+REA tool was not needed: the reference converts on its server, so there is no
+code to read.
+
+### Checked against anirdesh.com
+
+anirdesh.com has its own converters for the Harikrishna fonts (hari-to-unicode.php and
+unicode-to-hari.php). 3,808 syllables were run through both converters, and every
+difference was settled by drawing the codes in the real Hari font. None of its code is
+used here.
+
+Corrected in this converter:
+
+| Code or rule | Before | Now |
+|---|---|---|
+| `Ù` | દ્ન | દ્ગ (same drawing as Gopika Two `N`) |
+| `Û` | દ્ધ | દ્ઘ |
+| `Ë` | not known | ચ્ચ (same drawing as Shree Dev `ƒ`) |
+| Sugam `õ` `à` `Ú` `å` | as Harikrishna | ક્ર સ્ર દૃ ફ્ર, on that site's word: no Sugam font file was found |
+| િ over a half letter + letter | `(` | the wider `I` |
+| ્ર under ક ફ, and under છ ઝ ળ હ | `\` | `|`, and `^` |
+| ર્ીં, ર્જી | `)†`, `J<` | `…`, `j„` |
+
+Kept as it was, because the drawing or the round trip shows that site is wrong: `Ø` is દ (it
+gives દ્ર); `"` and `'` are ’ and ‘; `ú` ૐ, `ˆ` ૅ, `»` ્ન and `Å` શ્ are left unread there; its Hari to
+Unicode page loses the reph on joined letters (`x<` ર્ક્ષ), and its Unicode to Hari page
+writes ર્શ્ર as ર્વ્ર, ર્સ્ર as ર્ષ્ર, ર્હ્ર as ર્સ્ર, leaves ( ) as they are, which the font draws as િ and ી, and puts a stray `\` in ક્ષિ and દ્વિ. Its three
+Hindi fonts (Narayan, Sarjudas, Uttam) come out in Gujarati letters, and Hindi Unicode text is not converted at all.
+In the final run its two pages lost 278 of the 3,808 syllables on a round trip; this converter lost none.
+
+### Rules corrected in every font
+
+The same check showed gaps in the shared engine, for Gujarati and Hindi alike:
+
+* િ or a reph typed around a visible halant now covers the whole cluster: િ + દ્ + ગ is દ્ગિ, not દિ્ગ.
+* A word-final halant (જગત્, जगत्) is written as the full letter + the halant sign, not as a cut-off half letter.
+* Quotes, dashes and brackets that a font has no key for are written with the nearest
+  sign it has. Before, they came out as letters (`"` drew ष् in Kruti Dev). For Agra, Shusha and
+  Shivaji some signs still have no known code.
+* In Gopika `ì` is દ્ઘ, and in Hindi B Bharati Sangam Two `Ù` is द्घ. Both were read as દ્ધ / द्ध.
+
+### One key for a letter and a digit
+
+Terafont, LMG and Kap type ૨ and ર with one key, and ૫ and પ with another
+(`digitLetters`). The key is a digit inside a number (૨૦૨૫, ૧૨/૦૫) and a letter
+elsewhere. A number made only of these keys (૨૫) is read as a number, except પર,
+which is a common word, so ૫૨ alone comes out as પર. A single key alone stays a
+letter.
+
+### Known limits
+
+* The EKLG-13B file has no plain ઇ, so that letter is passed through unchanged.
+  EKLG 10 and 17 may differ from it and are not listed.
+* Two Kap 127 codes (`Ý`, `“`) and one Hari code (`Ë`) draw signs that could not
+  be read with certainty. They are passed through unchanged.
+* The other fonts' files are not in `fonts/`, so the left box shows them only on
+  a computer that has the font. The conversion does not need the font.
+
+### Not added yet
+
+These fonts on the reference's list have no font file or published layout to work
+from: AA Sulekh, Akashganga, Amiga Krishna, Akruti Guj Shyama, Akruti Office
+Shyama, APS GJ Krishna, Apurva Med, Asdigital, ChandraB, Chitra, Clig 001, EKLG
+10, EKLG 17, Gandharv, the Avantika fonts, the Krishna fonts, GJW TT Piyush,
+Giridhar, Gopika version 2, Gopika English, Govinda, Gujarati Lys, Guj_OS, Gurjar
+2000, Gurjari, Hitarth, Kalakar Guj 9, Kalapi, Mani, MG Kaustubh, MMS Chitra, Mon
+Guj 3, Nayan, Nita, Pramukh, Prompt, Sandesh, Saral, Sarika, Shefali, Shirshak,
+Shree Guj 763, Shree Guj7 769, SMS Maruti, Suchitra, Vakil, VDGGJ and Vijaya. With
+a font's file, its table can be read the same way.
+
 ## Showing the left box in the font
 
 `css/style.css` loads `fonts/Sulekh_Gujarati.ttf`, `fonts/Bharti_Gopika_Gujarati.ttf`,
@@ -124,6 +228,12 @@ both Gujarati and Devanagari letters, so it shows Gujarati and Hindi Unicode tex
 font files belong to their makers (Sulekh Softwares, Oasis Systems and Bhuj
 Mandir, as their name tables say) and were added at the project owner's request. If a file is missing, the page falls back
 to a copy of the font installed on the computer.
+
+Shree Guj 768 is shown with `fonts/Shree_Guj_3313.ttf` (SHREE-GUJ7-3313P, Modular Infotech),
+supplied by the project owner. Its glyphs were drawn and compared with the 768 table: the
+letters match, except on `¶ ‘ ’ “ ”`, which `unicode-range` in the CSS leaves out. Browsers
+rejected the original file for a wrong cmap header, so it was re-saved with fontTools; the glyphs are unchanged.
+In the same way Shree Dev 0714 is shown with `fonts/Shree_Dev7_0702.ttf` (SHREE-DEV7-0702), which differs on `³ ¶ ‘ ’`.
 
 ## Hindi
 
@@ -159,15 +269,88 @@ differently:
 * `nuktaRound`: Sangam uses `G` for the nukta under ड ढ and `$` elsewhere.
 * `signAfter`: Hindi Sulekh uses a different ु / ू glyph after ह and after a
   nukta: हु = `Úç`.
-* `deadFull`: a dead letter at the end of a word is the full letter + halant
+* A dead letter at the end of a word is the full letter + halant
   (क् = `»z`, `ÜìU`, `H²$`), as the reference does.
 * `l2uSeq`: a code pair read as one letter (Sangam `§ü` = ई, Shree `B©` = ई).
 * `merges`: ए + े = ऐ (Sulekh and Sangam type ऐ that way).
 * In Sulekh, when a reph sits on a syllable that ends in ं, the anusvara goes on
   the reph glyph (कार्यों = `»âÒíõ`), as the reference does.
 
+## The other Hindi fonts
+
+The Hindi demo conversions were already used up, so none of these fonts was run on
+the reference. Their tables come from the fonts themselves: every code was drawn on
+a chart and read as Hindi.
+
+| Table | Read from | Also used for |
+|---|---|---|
+| `hi-kruti-dev-010.js` | Kruti Dev 010 | Kruti Dev 020, 040, 050, 060, 080, 140, DevLys 010, 020, 030, Agra |
+| `hi-chanakya.js` | Chanakya | |
+| `hi-walkman-chanakya.js` | Walkman Chanakya | |
+| `hi-dv-tt-surekh.js` | DV TT Surekh | DV TT Yogesh, DV TT Ganesh, DVB TT Yogesh EN, DV Shree 0709 |
+| `hi-shusha.js` | Shusha's character map and krutiextract | Shusha 02, 05, Shivaji 01, 02, 05 |
+| `hi-shree-dev-0714.js` | (already here) | Shree Dev 0708, 0709, 0710, Shree Dev7 0708, 0709, 0712 |
+
+`js/fonts/families.js` marks how sure each shared layout is:
+
+* `glyphs`: the font file was drawn and compared code by code.
+* `chart`: only a published character map of the codes `!` to `z` was compared
+  (Agra, DV TT Yogesh, DVB TT Yogesh EN, Shusha 02 and 05, Shivaji 01, 02, 05). For
+  Agra the codes above `~` are passed through unchanged. For the Shusha and Shivaji
+  fonts they are assumed to match krutiextract's Shusha table.
+* `published`: named in a published list only (Shree Dev 0708, DV TT Ganesh).
+
+### The Kruti Dev fonts are not identical
+
+The letters on the ordinary keys are the same, but some codes differ, mostly numbers:
+
+| Font | Number keys draw | Codes from `ƒ` on draw |
+|---|---|---|
+| Kruti Dev 010, DevLys 010 | 123 | १२३ |
+| Kruti Dev 020, DevLys 020 | १२३ | ॉ then १२३, one code later |
+| Kruti Dev 040, 060 | 123 | १२३ |
+| Kruti Dev 050 | १२३ | joined letters |
+| Kruti Dev 080, 140 | १२३ | 123 |
+| DevLys 030 | १२३ | १२३ |
+
+The other differences (for example `Ä` is ध in 020 and घ elsewhere, `«` is िं in
+040 and 140) are listed with each font in `families.js`.
+
+Chanakya and the DV fonts have spacer codes that are typed after wide letters such as
+क and फ (`·¤`, `Eò`). They are ignored when reading and written back when converting to
+the font, with signs such as ु placed before them (`EÖò` = कु).
+
+Checks: converted text was drawn with the real glyphs of Kruti Dev 020 to 140, DevLys
+020 and 030, Chanakya, Walkman Chanakya, DV TT Surekh, DV Shree 0709 and Shree Dev
+0709 and read back by eye.
+
+### Known limits
+
+* Shusha, Shivaji, Agra, Chanakya and DVB TT Yogesh EN are given English numbers, so
+  १२३ typed into them comes back as 123.
+* The Shivaji character maps show no । key, so । is left as it is.
+* In the Kruti Dev 140 file that was checked, ष् is drawn very narrow. The code is right.
+* In DV Shree 0709 the dot of ज़ and ख़ sits a little to the right.
+* A few codes could not be read and are passed through unchanged: `Ú` and `ð` in
+  Kruti Dev 010, 15 in Walkman Chanakya, 12 in Chanakya and 4 in DV TT Surekh.
+
+### Not added yet
+
+No usable font file or openly licensed table was found for: Aditi, Ajay, Akhil, Akruti
+Dev Priya, Aman, Amar, Amar Ujala, Amit, Ankit, Anmol, Annapurna, Anubhuti, the APS DV
+fonts, Arjun, Aryan 2, Aseem, Atam, B Bharati Kautilya, Sahaj Two and Shweta Two,
+Bharatvani, Bhaskar, Dipti 019, DV Divya, DV Divya E, DV ME Shree 0701, Gem Light, Hemant,
+HT Chanakya, Jagran, Kautilya, Krishna, Kundli, Liza, the Marathi fonts, MH Purvi, the
+Millennium fonts, New Delhi, Pushti Mohan, Richa, Saral, Sarjudas, SMS Kautilya, Subak,
+Yogesh Web, and the second versions of Chanakya, Shivaji and
+Shree Dev 0714. DV ME Shree 0709 is probably the DV Shree 0709 listed here, but that is
+not confirmed. Fonts called DVW TT Surekh or SD TT Surekh should be tried with DV TT
+Surekh; their files were not checked.
+
 ## Known differences from the reference
 
+* The `"` key of Sulekh and Shree draws ‘, so "ખરું" is written with “ ” or ‘‘ ’’. The reference leaves `"`, which prints as ‘ખરું‘.
+* The reference reads `Ù` in B Bharati Sangam Two as द्ध. The font draws द्घ.
 * The reference moves a reph glyph across a space when the glyph has no letter
   before it (for example when a stray reph starts a word). This converter keeps
   a stray reph where it is. Ordinary text is not affected.
@@ -207,6 +390,12 @@ share one code layout in both scripts (the Gujarati and Hindi versions of a
 family) cannot be told apart this way, so each tab only chooses among its own
 language's fonts. In the tests, 15-word samples made in each font are matched
 to the right font every time.
+
+On both language tabs and in PDFs, `chooseFont` adds caution, since there are many
+similar fonts: the font already picked stays if the text reads well in it, the
+best font must beat every font that would give a different text, and a font
+outside the most used ones needs at least 40 letters. When in doubt the picker is
+left alone.
 
 ## Reading PDFs
 

@@ -17,7 +17,7 @@
     btn.id = id + '-button';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span class="dd-value"></span><svg class="dd-chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.innerHTML = '<span class="dd-value"></span><span class="dd-note"></span><svg class="dd-chevron" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var list = document.createElement('ul');
     list.className = 'dd-list';
     list.id = id + '-list';
@@ -35,9 +35,9 @@
     select.setAttribute('aria-hidden', 'true');
     // A <label for> on the select now names and focuses the button.
     var label = document.querySelector('label[for="' + select.id + '"]');
-    if (label) { label.setAttribute('for', btn.id); btn.setAttribute('aria-label', label.textContent.trim()); }
+    if (label) label.setAttribute('for', btn.id);
 
-    var dd = { select: select, wrap: wrap, btn: btn, list: list, active: -1 };
+    var dd = { select: select, label: label, wrap: wrap, btn: btn, list: list, active: -1 };
     all.push(dd);
 
     btn.addEventListener('click', function () { isOpen(dd) ? close(dd) : open(dd); });
@@ -82,6 +82,11 @@
       if (dd.select !== select) return;
       var o = select.options[select.selectedIndex];
       dd.btn.querySelector('.dd-value').textContent = o ? o.textContent : '';
+      // When two groups hold a font of the same name, the group shows too.
+      var twin = o && options(dd).some(function (x) { return x !== o && x.textContent === o.textContent; });
+      var group = twin && o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : '';
+      dd.btn.querySelector('.dd-note').textContent = group;
+      if (dd.label) dd.btn.setAttribute('aria-label', [dd.label.textContent.trim() + ':', o ? o.textContent : '', group].join(' ').trim());
       dd.btn.disabled = select.disabled;
       render(dd);
     });
@@ -138,15 +143,17 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(dd, dd.active - 1); }
     else if (e.key === 'Home') { e.preventDefault(); setActive(dd, 0); }
     else if (e.key === 'End') { e.preventDefault(); setActive(dd, n - 1); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(dd, dd.active); }
+    else if (e.key === 'Enter' || (e.key === ' ' && !(dd.typed && Date.now() - dd.typedAt < 800))) { e.preventDefault(); choose(dd, dd.active); }
     else if (e.key === 'Escape') { e.preventDefault(); close(dd, true); }
     else if (e.key === 'Tab') { close(dd); }
     else if (e.key.length === 1) {
-      // Jump to the next font whose name starts with the typed letter.
-      var k = e.key.toLowerCase();
-      for (var j = 1; j <= n; j++) {
+      // Jump to the next font whose name starts with the letters typed so far.
+      var now = Date.now();
+      dd.typed = (now - (dd.typedAt || 0) < 800 ? dd.typed : '') + e.key.toLowerCase();
+      dd.typedAt = now;
+      for (var j = dd.typed.length > 1 ? 0 : 1; j <= n; j++) {
         var idx = (dd.active + j) % n;
-        if (dd.select.options[idx].textContent.trim().toLowerCase().indexOf(k) === 0) { setActive(dd, idx); break; }
+        if (dd.select.options[idx].textContent.trim().toLowerCase().indexOf(dd.typed) === 0) { setActive(dd, idx); break; }
       }
     }
   }

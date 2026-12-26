@@ -16,19 +16,24 @@
  *   exclude  codes never produced when converting Unicode -> legacy.
  *   u2lExtra Unicode piece -> code used only for Unicode -> legacy
  *            (for example ઃ typed as the colon key).
+ *   digitLetters  letter -> digit, for fonts that use one key for both (Terafont,
+ *            LMG and Kap type ૨ and ર, and ૫ and પ, with the same key).
  *
  * Hindi fonts set "script": "devanagari": their text is shifted into the
  * Gujarati block (same layout, 0x180 apart), converted, and shifted back.
  * Extra options they use:
  *   tail / tails  a glyph typed after a letter (the hook of क, the foot of ट);
  *                 signs listed in `inner` are typed before it, `solo` signs only
- *                 when they come straight after it, and `drop` removes it.
+ *                 when they come straight after it, and `drop` removes it. With
+ *                 `first`, the hook changes the letter before it (Walkman iQ = फ),
+ *                 so signs between them are read after the hook.
  *   preNukta      code of a nukta glyph typed before its letter.
  *   nuktaRound    nukta code used under ट ठ ड ढ.
  *   signAfter     letter -> { sign: code } for a sign drawn differently after it.
- *   deadFull      write a word-final dead letter as full letter + halant.
  *   l2uSeq        code sequence -> Unicode, read before single codes.
  *   merges        [from, to] replacements applied at the end of legacy -> Unicode.
+ *   tidy          [pattern, codes] replacements on the finished legacy text, for a
+ *                 better fitting glyph of the same sign (a wider િ, another ્ર).
  *
  * The logic was written from scratch after studying how the reference
  * converter behaves; see docs/HOW-IT-WORKS.md.
@@ -41,6 +46,8 @@
 
   var CONS = '[\u0A95-\u0AB9]\u0ABC?';
   var CLUSTER = '(?:' + CONS + '\u0ACD)*' + CONS;
+  // The same with letters joined by a visible halant (a halant kept by ZWNJ).
+  var CLUSTER_Z = '(?:' + CONS + '\u0ACD\u200C?)*' + CONS;
   var MATRA = '[\u0ABE-\u0ACC\u0AE2\u0AE3]';
   var MOD = '[\u0A81-\u0A83]';
 
@@ -145,12 +152,37 @@
 
   function toUnicode(text, font) {
     var res = toUnicodeRaw(text, font);
+    // Fonts with no “ ” glyphs type them as two single quotes.
+    var rev = prepare(font).rev;
+    if (rev['\u201C'] === undefined && rev['\u2018'] !== undefined) res = res.replace(/\u2018\u2018/g, '\u201C');
+    if (rev['\u201D'] === undefined && rev['\u2019'] !== undefined) res = res.replace(/\u2019\u2019/g, '\u201D');
     return font && font.spaceBeforeDanda ? res.replace(DANDA_AFTER_LETTER, '$1 $2') : res;
+  }
+
+  // One key can stand for a letter and a digit that look alike. It is a digit when
+  // it sits in a number (૨૦૨૫, ૧૫) and a letter anywhere else. A number made only
+  // of such keys (૨૫) is read as a number too, except પર, which is a common word.
+  // A single key on its own stays a letter.
+  function sharedDigits(out, map) {
+    var letters = Object.keys(map).join('');
+    var part = '[' + letters + '\u0AE6-\u0AEF]';
+    var run = new RegExp('(^|[^\u0A81-\u0AFF\u200C\u200D])(' + part + '+(?:[.,/:-]' + part + '+)*)(?![\u0A81-\u0AFF\u200C\u200D])', 'g');
+    var swap = new RegExp('[' + letters + ']', 'g');
+    return out.replace(run, function (m, before, num) {
+      var bare = num.replace(/[^\u0A81-\u0AFF]/g, '');
+      var hasDigit = /[\u0AE6-\u0AEF]/.test(num);
+      if (!hasDigit && (num !== bare || bare.length < 2 || bare === '\u0AAA\u0AB0')) return m;
+      return before + num.replace(swap, function (c) { return map[c]; });
+    });
   }
 
   function toUnicodeRaw(text, font) {
     var p = prepare(font);
     font = p.font;
+    if (font.tail && font.tail.first) {
+      var hook = new RegExp('((?:' + font.tail.inner.map(esc).join('|') + ')+)' + esc(font.tail.code), 'g');
+      text = text.replace(hook, font.tail.code + '$1');
+    }
     var out = '';
     var seq = font.l2uSeq || {};
     var seqKeys = Object.keys(seq).sort(function (a, b) { return b.length - a.length; });
@@ -184,8 +216,10 @@
              .replace(/\u0ABE\u0AC5/g, '\u0AC9');  // ા + ૅ = ૉ
 
     // Pre-base i sign moves after its consonant cluster.
-    var preRe = new RegExp('([' + P_I + P_IA + P_RI + P_RIA + '])(' + CLUSTER + ')', 'g');
+    // The cluster may hold a visible halant (િ + દ્ + ગ is દ્ગિ, not દિ્ગ).
+    var preRe = new RegExp('([' + P_I + P_IA + P_RI + P_RIA + '])(' + CLUSTER_Z + ')', 'g');
     out = out.replace(preRe, function (m, mark, cluster) {
+      cluster = cluster.replace(/\u200C/g, '');
       if (mark === P_I) return cluster + 'િ';
       if (mark === P_IA) return cluster + 'િં';
       if (mark === P_RI) return 'ર્' + cluster + 'િ';
@@ -197,10 +231,10 @@
 
     // Reph glyph comes after the cluster and its vowel signs: ર્ goes before the cluster.
     // All rephs are moved in one pass (a pass per reph made long text slow).
-    var rephRe = new RegExp('(' + CLUSTER + ')((?:' + MATRA + '|' + MOD + ')*)' + P_REPH, 'g');
+    var rephRe = new RegExp('(' + CLUSTER_Z + ')((?:\u0ACD\u200C?)?(?:' + MATRA + '|' + MOD + ')*)' + P_REPH, 'g');
     var guard = 0;
     while (out.indexOf(P_REPH) !== -1 && guard++ < 100) {
-      var next = out.replace(rephRe, function (m, cluster, signs) { return 'ર્' + cluster + signs; });
+      var next = out.replace(rephRe, function (m, cluster, signs) { return 'ર્' + cluster.replace(/\u200C/g, '') + signs; });
       if (next === out) { out = out.replace(new RegExp(P_REPH, 'g'), 'ર્'); } else out = next;
     }
 
@@ -224,6 +258,7 @@
     (font.merges || []).forEach(function (m) { out = out.split(m[0]).join(m[1]); });
     // The visarga glyph doubles as a colon: after a letter it is ઃ, on its own it is ':'.
     out = out.replace(/(^|[^\u0A81-\u0AFF\u200C\u200D])\u0A83/g, '$1:');
+    if (font.digitLetters) out = sharedDigits(out, font.digitLetters);
     return p.dev ? shiftDown(out) : out;
   }
 
@@ -267,6 +302,7 @@
         // C + ્ર: write the full letter followed by the ra sign, not a half form + ર
         var shorter = best.piece.slice(0, -1);
         if (p.rev[shorter] !== undefined) best = { len: shorter.length, piece: shorter, code: p.rev[shorter] };
+        else if (shorter.length === 1 && f.stem) best = { len: 1, piece: shorter, code: best.code + f.stem }; // font has only the half form
         else if (p.rev[shorter + '\u0ACD'] === undefined && shorter.length > 1 && p.rev[shorter.slice(0, -1)] === undefined) { /* keep */ }
       }
       // a letter with no half form takes the ra / ya sign instead of a visible halant
@@ -292,6 +328,35 @@
       if (ch === '\u0ACD' && f.halant) { out.push([ch, f.halant]); i++; continue; }
       out.push([ch, ch]); i++;
     }
+  }
+
+  // Quotes, dashes and brackets the font has no key for. Left as they are, many of
+  // them would draw a letter (in Kruti Dev the " key is ष्), so the nearest sign the
+  // font does have is used. Returns null when there is nothing to change.
+  var STAND_IN = {
+    '\u201C': ['\u2018\u2018', '"'], '\u201D': ['\u2019\u2019', '"'],
+    '\u2018': ["'"], '\u2019': ["'"],
+    '-': ['\u2013', '\u2014'], '\u2013': ['-', '\u2014'], '\u2014': ['\u2013', '-'],
+    '[': ['('], '{': ['('], ']': [')'], '}': [')'],
+    '\u0965': ['\u0964\u0964'], '\u0AE5': ['\u0AE4\u0AE4']
+  };
+  function standIn(p, ch, before) {
+    if (p.rev[ch] !== undefined) return null;
+    var drawn = p.decode[ch], options = STAND_IN[ch];
+    if (ch === '"' || ch === "'") {
+      if (drawn === undefined || drawn === ch) return null;
+      var opens = !before || /[\s(\[{\u2013\u2014\u2018\u201C-]/.test(before);
+      options = ch === "'" ? [opens ? '\u2018' : '\u2019', '\u2019', '\u2018']
+        : opens ? ['\u201C', '\u2018\u2018'] : ['\u201D', '\u2019\u2019'];
+    }
+    if (!options) return null;
+    if (drawn === undefined && /[-\[\]{}]/.test(ch)) return null;
+    if (/[-\u2013\u2014]/.test(ch) && /^[-\u2013\u2014]$/.test(drawn || '')) return null;
+    for (var i = 0; i < options.length; i++) {
+      var codes = options[i].split('').map(function (c) { return p.rev[c]; });
+      if (codes.indexOf(undefined) === -1) return codes.join('');
+    }
+    return null;
   }
 
   function toLegacy(text, font) {
@@ -321,10 +386,11 @@
           else if (anus && p.pre['િં']) { preCode = p.pre['િં']; mods = mods.replace('ં', ''); }
           else preCode = p.pre['િ'] || '';
         }
-        if (dead && f.deadFull) {
-          // a word-final dead letter is written as the full letter + the halant sign
+        if (dead && f.halant) {
+          // a word-final dead letter (જગત્) is written as the full letter + the halant
+          // sign: a half letter on its own looks cut off
           encodePiece(p, cluster + matras + mods, out);
-          out.push(['\u0ACD', f.halant || '\u0ACD']);
+          out.push(['\u0ACD', f.halant]);
         } else encodePiece(p, cluster + (dead ? '\u0ACD' : '') + matras + mods, out);
         if (hasReph) {
           var lastPiece = out.length ? out[out.length - 1][0] : '';
@@ -349,11 +415,15 @@
       } else if (m[8]) {
         result += f.digits === 'ascii' ? String(m[8].charCodeAt(0) - 0x0AE6) : (p.rev[m[8]] || m[8]);
       } else {
-        var ch = m[9];
-        result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
+        var ch = m[9], other = standIn(p, ch, text[m.index - 1]);
+        if (other !== null) result += other;
+        else result += p.rev[ch] !== undefined && ch !== ' ' ? p.rev[ch] : ch;
       }
     }
-    return placeTails(result, f);
+    result = placeTails(result, f);
+    (f.tidy || []).forEach(function (t) { result = result.replace(new RegExp(t[0], 'g'), t[1]); });
+    // A character the font does not have goes back to Devanagari and stays as typed.
+    return p.dev ? shiftDown(result) : result;
   }
 
   // Some fonts draw the right-hand part of a letter (the hook of क, the foot of ट)
@@ -381,13 +451,21 @@
   var SIGN = '[\u0900-\u0903\u093A-\u094F\u0955-\u0957\u0962\u0963\u0A81-\u0A83\u0ABC-\u0ACD\u0AE2\u0AE3]';
   var LONE_SIGN = new RegExp('(^|[^\u0900-\u097F\u0A80-\u0AFF\u200C\u200D])' + SIGN, 'g');
   var LETTER = /[\u0904-\u0939\u0958-\u0961\u0A85-\u0AB9\u0AE0\u0AE1]/g;
+  var IN = '[\u0901-\u0963\u0A81-\u0AE3]';
+  // A symbol or a digit in the middle of a word, a word ending in a bare halant,
+  // and letters that hardly ever occur, all point to the wrong font.
+  var INSIDE_WORD = new RegExp(IN + '[!-,/:-@\\[-`{-~](?=' + IN + ')', 'g');
+  var DIGIT_AT_LETTER = new RegExp(IN + '[0-9\u0966-\u096F\u0AE6-\u0AEF]|[0-9\u0966-\u096F\u0AE6-\u0AEF](?=' + IN + ')', 'g');
+  var DEAD_END = /[\u094D\u0ACD]\u200C?(?=[\s.,;:!?]|$)/g;
+  var RARE = /[\u0904\u090C\u0919\u091E\u093D\u0944\u0950\u0960\u0A8C\u0A99\u0A9E\u0ABD\u0AC4\u0AD0\u0AE0]/g;
   function faults(u) {
     function n(re) { return (u.match(re) || []).length; }
     return n(LONE_SIGN) * 2 +
       n(/[\u093E-\u094C\u0ABE-\u0ACC][\u093E-\u094C\u0ABE-\u0ACC]/g) +
       n(/[\u094D\u0ACD][\u093E-\u094C\u0ABE-\u0ACC\u0901-\u0903\u0A81-\u0A83]/g) +
       n(/[\u0901-\u0903\u0A81-\u0A83][\u093E-\u094D\u0ABE-\u0ACD]/g) +
-      n(/[A-Za-z\u00C0-\u00FF\u0152-\u02DC\u2013-\u2122]/g);
+      n(/[A-Za-z\u00A1-\u00FF\u0152-\u02DC\u2013-\u2122]/g) +
+      n(INSIDE_WORD) + n(DIGIT_AT_LETTER) + n(DEAD_END) + n(RARE);
   }
   // fonts: the font objects to choose from. Returns { font, ratio, next } for
   // the best one (ratio = faults per letter; next = the runner-up's ratio), or
@@ -407,5 +485,36 @@
     return best;
   }
 
-  return { toUnicode: toUnicode, toLegacy: toLegacy, detectFont: detectFont, _prepare: prepare };
+  // Chooses a font only when the text makes it clear, or returns null to leave
+  // things as they are. current is the font picked now (or null); it stays when
+  // the text reads well in it. The best font must also beat every font that would
+  // give a different text, and a font outside the main list needs a longer sample.
+  var READS_WELL = 0.02, CLEARLY_BETTER = 0.01, MORE_LETTERS = 40;
+  function chooseFont(text, main, more, current) {
+    function ratio(f) { var d = detectFont(text, [f]); return d ? d.ratio : null; }
+    var now = current ? ratio(current) : null;
+    if (now !== null && now < READS_WELL) return null;
+    var seen = {}, scored = [];
+    main.concat(more || []).forEach(function (f) {
+      var layout = f.layout || f.id; // fonts with one layout give one text: try it once
+      if (seen[layout]) return;
+      if (f.sign && String(text).indexOf(f.sign) === -1) return; // told apart only by this code
+      seen[layout] = 1;
+      var r = ratio(f);
+      if (r !== null) scored.push({ font: f, ratio: r });
+    });
+    scored.sort(function (a, b) { return a.ratio - b.ratio; });
+    var best = scored[0];
+    if (!best || best.ratio >= 0.05 || (now !== null && now - best.ratio <= 0.02)) return null;
+    var sample = String(text).slice(0, 4000);
+    var result = toUnicode(sample, best.font);
+    if (main.indexOf(best.font) === -1 && (result.match(LETTER) || []).length < MORE_LETTERS) return null;
+    for (var i = 1; i < scored.length; i++) {
+      if (scored[i].ratio - best.ratio > CLEARLY_BETTER) break;
+      if (toUnicode(sample, scored[i].font) !== result) return null;
+    }
+    return best.font === current ? null : best.font;
+  }
+
+  return { toUnicode: toUnicode, toLegacy: toLegacy, detectFont: detectFont, chooseFont: chooseFont, _prepare: prepare };
 });

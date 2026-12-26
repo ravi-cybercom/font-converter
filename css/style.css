@@ -6,33 +6,39 @@
 @font-face { font-family: "GC Unicode"; src: url("../fonts/Bhujmandir_Hari.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Gopika Two"; src: url("../fonts/Gopika_Two.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Bharati Kautilya"; src: url("../fonts/Bharati_Kautilya_Hindi.ttf") format("truetype"); font-display: swap; }
+/* Shown for Shree Guj 768. This is Shree-Guj7-3313, which has the same letters on the same
+   codes except ¶ ‘ ’ “ ”: those five are left out so that they never show a wrong letter. */
+@font-face { font-family: "GC Shree Guj"; src: url("../fonts/Shree_Guj_3313.ttf") format("truetype"); font-display: swap;
+  unicode-range: U+0020-00B5, U+00B7-2017, U+201A-201B, U+201E-2122, U+2219; }
+/* Shown for Shree Dev 0714. This is Shree-Dev7-0702: the same, except ³ ¶ ‘ ’. */
+@font-face { font-family: "GC Shree Dev"; src: url("../fonts/Shree_Dev7_0702.ttf") format("truetype"); font-display: swap;
+  unicode-range: U+0020-00B2, U+00B4-00B5, U+00B7-2017, U+201A-2122, U+2219; }
 
 /* Design tokens */
 :root {
   --primary: #0066cc;
+  --primary-hover: #0058b0;
   --primary-focus: #0071e3;
   --primary-on-dark: #2997ff;
   --ink: #1d1d1f;
   --ink-80: #333333;
-  --ink-48: #7a7a7a;
+  --ink-48: #6a6a6f;
+  --danger: #b3261e;
   --body-muted: #cccccc;
   --divider-soft: #f0f0f0;
   --hairline: #e0e0e0;
   --canvas: #ffffff;
   --parchment: #f5f5f7;
-  --pearl: #fafafc;
-  --tile-dark: #272729;
   --black: #000000;
   --r-sm: 8px;
   --r-md: 11px;
   --r-lg: 18px;
   --pill: 9999px;
-  --font-display: "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
   --font-text: "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
   font-family: var(--font-text);
@@ -43,10 +49,9 @@ body {
   background: var(--parchment);
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--primary); text-decoration: none; }
-a:hover { text-decoration: underline; }
 button, select, input { font: inherit; letter-spacing: inherit; }
 :focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Global nav: thin black bar */
 .global-nav { background: var(--black); color: #fff; position: relative; z-index: 3; }
@@ -75,27 +80,6 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 /* Before the script places the pill, the chosen tab gets its own white background. */
 .tabs:not(.ready) .tab[aria-selected="true"] { background: #fff; }
 @media (prefers-reduced-motion: reduce) { .tab-indicator { transition: none; } }
-.nav-link { color: var(--body-muted); }
-.nav-link:hover { color: #fff; text-decoration: none; }
-
-/* Sub nav: frosted parchment strip */
-.sub-nav {
-  position: sticky; top: 0; z-index: 2;
-  background: rgba(245, 245, 247, 0.8);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-.sub-inner { max-width: 1440px; margin: 0 auto; height: 52px; padding: 0 24px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
-.sub-hint { font-size: 12px; color: var(--ink-48); letter-spacing: -0.12px; }
-
-/* Hero */
-.hero { text-align: center; padding: 56px 24px 32px; }
-.hero h1 {
-  font-family: var(--font-display); font-size: 56px; font-weight: 600; line-height: 1.07; letter-spacing: -0.28px;
-  margin: 0 0 12px;
-}
-.lead { font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1.14; letter-spacing: 0.196px; color: var(--ink-80); margin: 0; }
-
 /* Workspace: two large cards */
 .workspace {
   max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px;
@@ -103,58 +87,60 @@ button, select, input { font: inherit; letter-spacing: inherit; }
 }
 .card {
   background: var(--canvas); border: 1px solid var(--hairline); border-radius: var(--r-lg);
-  display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+  display: flex; flex-direction: column; min-width: 0; scroll-margin: 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--divider-soft); }
-.card-label { font-size: 17px; font-weight: 600; letter-spacing: -0.374px; }
-.chip-select {
-  appearance: none; -webkit-appearance: none;
-  background: var(--parchment) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231d1d1f' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 1px solid rgba(0, 0, 0, 0.08); border-radius: var(--pill);
-  padding: 8px 36px 8px 16px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink); cursor: pointer; max-width: 70%;
-}
-.chip-select:disabled { cursor: default; color: var(--ink-48); background-image: none; padding-right: 16px; }
+/* The text box has no edge of its own, so its card shows the focus. */
+.card:has(textarea:focus) { border-color: var(--primary-focus); box-shadow: 0 0 0 1px var(--primary-focus); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 70px; padding: 12px 16px 12px 24px; border-bottom: 1px solid var(--divider-soft); }
+.card-label { white-space: nowrap; font-size: 17px; font-weight: 600; letter-spacing: -0.374px; }
+/* Seen only until js/dropdown.js draws its picker over the list. */
+.chip-select { font-size: 14px; max-width: 70%; }
 .card textarea {
-  flex: 1; border: 0; outline: none; resize: vertical; width: 100%;
+  flex: 1; border: 0; outline: none; resize: none; width: 100%;
   min-height: 240px;
   padding: 20px 24px; font-size: 26px; line-height: 1.6; letter-spacing: 0; color: var(--ink); background: transparent;
 }
 .card textarea::placeholder { color: var(--ink-48); font-family: var(--font-text); font-size: 17px; }
 .unicode-text { font-family: "GC Unicode", "Noto Sans Gujarati", "Shruti", "Gujarati Sangam MN", "Lohit Gujarati", sans-serif; }
 .unicode-text:lang(hi) { font-family: "GC Unicode", "Noto Sans Devanagari", "Mangal", "Nirmala UI", "Kohinoor Devanagari", "Lohit Devanagari", sans-serif; }
-.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--divider-soft); }
-.count { font-size: 14px; color: var(--ink-48); letter-spacing: -0.224px; }
-.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 12px 24px; border-top: 1px solid var(--divider-soft); }
+.count { font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-48); letter-spacing: -0.224px; }
+.tools { display: flex; flex: none; justify-content: flex-end; gap: 8px; }
 
 /* Buttons */
 .pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   border-radius: var(--pill); padding: 11px 22px; font-size: 17px; cursor: pointer; white-space: nowrap;
-  transition: transform 0.1s ease;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
 }
-.pill:active, .capsule:active { transform: scale(0.95); }
+.pill:active, .capsule:active:not(:disabled) { transform: scale(0.95); }
 .pill-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); }
+.pill-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .pill-ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+@media (hover: hover) { .pill-ghost:hover { background: #e8f1fb; } }
 .capsule {
-  background: var(--pearl); color: var(--ink-80); border: 3px solid var(--divider-soft); border-radius: var(--r-md);
-  padding: 5px 12px; font-size: 14px; letter-spacing: -0.224px; cursor: pointer; transition: transform 0.1s ease;
+  min-width: 68px; background: var(--canvas); color: var(--ink-80); border: 1px solid #d2d2d7; border-radius: var(--pill);
+  padding: 6px 14px; font-size: 14px; letter-spacing: -0.224px; cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
 }
-.capsule:hover { color: var(--primary); }
+.capsule:hover:not(:disabled) { background: var(--parchment); color: var(--ink); }
+.capsule:disabled { cursor: default; color: #a1a1a6; border-color: var(--hairline); }
 .actions { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 
 /* The page fills the window exactly on wide screens: the boxes grow to the
    bottom edge, so there is nothing to scroll. */
-body { display: flex; flex-direction: column; min-height: 100vh; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 #converterView, #pdfView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .workspace { flex: 1; }
 
 /* Font picker (js/dropdown.js) */
-.dd { position: relative; display: inline-block; max-width: 70%; }
+.dd { position: relative; display: flex; min-width: 0; margin-left: auto; }
 .dd-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .dd-button {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-width: 168px; max-width: 100%;
+  flex: 1; min-width: 168px; max-width: 100%;
   background: var(--parchment); color: var(--ink);
   border: 1px solid rgba(0, 0, 0, 0.08); border-radius: var(--pill);
   padding: 8px 14px 8px 18px; font-size: 14px; letter-spacing: -0.224px; cursor: pointer;
@@ -163,12 +149,15 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .dd-button:hover { background: #ececf0; }
 .dd-button:active { transform: scale(0.97); }
 .dd.open .dd-button { border-color: var(--primary-focus); background: var(--canvas); }
+/* The chosen font's language, when the list holds more than one. */
+.dd-note { margin-right: auto; color: var(--ink-48); white-space: nowrap; }
+.dd-note:empty { display: none; }
 .dd-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-chevron { flex: none; color: var(--ink-48); transition: transform 0.2s ease; }
 .dd.open .dd-chevron { transform: rotate(180deg); color: var(--primary); }
 .dd-list {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 20;
-  min-width: 100%; width: max-content; max-width: min(320px, 90vw); max-height: 360px; overflow-y: auto;
+  min-width: 100%; width: max-content; max-width: min(320px, 90vw); max-height: min(400px, 60vh); overflow-y: auto;
   margin: 0; padding: 6px; list-style: none;
   background: rgba(255, 255, 255, 0.92);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
@@ -202,60 +191,42 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
 /* PDF tab */
 .pdf-workspace { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
-.pdf-bar { transition: border-color 0.15s ease, background 0.15s ease; }
-.pdf-bar .card-head { border-bottom: 0; padding: 12px 20px; }
-.pdf-bar.dragging { border: 1px dashed var(--primary); background: #eef5fd; }
-.drop-status { flex: 1; min-width: 0; margin: 0; color: var(--ink-48); font-size: 14px; letter-spacing: -0.224px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill-small { padding: 6px 16px; font-size: 14px; }
-.card textarea#pdfText { white-space: pre; overflow-x: auto; }
+.pdf-bar .card-head { border-bottom: 0; min-height: 0; }
+.dragging .card { border-color: var(--primary); border-style: dashed; background: #eef5fd; }
+.drop-status { flex: 1; min-width: 0; margin: 0; color: var(--ink-48); font-size: 14px; letter-spacing: -0.224px; overflow-wrap: anywhere; }
+.drop-status.error { color: var(--danger); }
+.pill-small { padding: 7px 18px; font-size: 14px; }
 [hidden] { display: none !important; }
 
-/* Full-bleed tiles */
-.tile { padding: 80px 24px; }
-.tile-parchment { background: var(--canvas); }
-.tile-dark { background: var(--tile-dark); color: #fff; }
-.tile-inner { max-width: 1440px; margin: 0 auto; }
-.tile-inner.narrow { max-width: 980px; }
-.tile h2 { font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: 0; margin: 0 0 20px; }
-.tile-dark h2 + .font-list, .tile-dark .font-list { margin-bottom: 48px; }
-.tile p { margin: 0 0 24px; color: var(--ink-80); }
 .file { position: relative; overflow: hidden; }
+.file:has(input:focus-visible) { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.muted { color: var(--ink-48); margin-left: 12px; font-size: 14px; }
-.font-list { list-style: none; padding: 0; margin: 0; }
-.font-list li { padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); color: var(--body-muted); }
-.font-list strong { display: inline-block; min-width: 110px; color: #fff; font-weight: 600; }
-.tile-dark dl { margin: 0; }
-.tile-dark dt { font-weight: 600; margin-top: 20px; }
-.tile-dark dd { margin: 4px 0 0; color: var(--body-muted); }
-.tile-dark a { color: var(--primary-on-dark); }
 
-/* Footer */
-.footer { background: var(--parchment); color: var(--ink-48); font-size: 12px; letter-spacing: -0.12px; padding: 32px 24px 48px; }
-
-/* Responsive */
-@media (max-width: 1068px) {
-  .hero h1 { font-size: 40px; line-height: 1.1; }
-  .lead { font-size: 24px; }
-}
-@media (max-width: 833px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
-  .actions { flex-direction: row; }
-  .card textarea { min-height: 300px; }
-  .sub-nav { display: none; }
-  .tile { padding: 48px 20px; }
-  .tile h2 { font-size: 32px; }
+/* Stacked boxes: the arrows turn to point at the box they fill. */
+@media (max-width: 960px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto 1fr; gap: 16px; }
+  .actions { flex-direction: row; gap: 12px; }
+  .actions .arrow { display: inline-block; transform: rotate(90deg); }
+  .card textarea { resize: vertical; }
 }
 @media (max-width: 640px) {
-  .hero { padding: 36px 20px 20px; }
-  .hero h1 { font-size: 34px; }
-  .lead { font-size: 21px; }
-  .nav-inner { padding: 0 12px; height: 56px; }
-  .tab { padding: 8px 14px; font-size: 13px; }
-  .workspace, .pdf-workspace { padding: 16px 12px; gap: 16px; }
-  .card textarea { font-size: 22px; padding: 16px; }
-  .drop-status { white-space: normal; }
+  .nav-inner { padding: 0 12px; height: 60px; }
+  .tab { padding: 9px 18px; }
+  .workspace, .pdf-workspace { padding: 12px; gap: 12px; }
+  .card-head, .card-foot { padding-left: 16px; padding-right: 12px; }
+  .card textarea { font-size: 22px; padding: 16px; min-height: 220px; }
+  .actions .pill { flex: 1; }
+  .dd-button { min-width: min(150px, 100%); }
+  /* The convert button gets a line of its own; so does a long font name. */
+  .pdf-workspace .card:not(.pdf-bar) .card-head, .pdf-workspace .card-foot { flex-wrap: wrap; }
+  .pdf-bar .card-label { display: none; }
+  #pdfConvert { flex: 1 0 100%; padding: 11px 18px; font-size: 17px; }
+  .pdf-workspace .tools { display: contents; }
+  .pdf-workspace .count { margin-right: auto; }
 }
-@media (max-width: 419px) {
-  .hero h1 { font-size: 28px; }
+/* Fingers need bigger targets than a mouse pointer. */
+@media (pointer: coarse) {
+  .tab { padding-top: 13px; padding-bottom: 13px; }
+  .capsule, .pill-small, .dd-button { min-height: 44px; }
+  .dd-option { padding-top: 12px; padding-bottom: 12px; }
 }

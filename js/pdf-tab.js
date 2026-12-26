@@ -9,10 +9,31 @@
   // Which converter font a PDF font name points to. First match wins.
   var FONT_HINTS = [
     [/sulekh/i, function (n) { return /devn|devanag|hin/i.test(n) ? 'hi-sulekh' : 'sulekh'; }],
+    [/^lmg[-\s]*(arun|laxmi|manoj|paras|rupen)/i, function (n, m) { return 'lmg-' + m[1].toLowerCase(); }],
+    [/terafont[-\s]*(varun|akash|chandan|kinnari|trilochan)/i, function (n, m) { return 'terafont-' + m[1].toLowerCase(); }],
+    [/terafont[-\s]*aakash/i, 'terafont-akash'],
+    [/^kap[-\s]*127/i, 'kap-127'],
+    [/^eklg[-\s]*13/i, 'eklg-13b'],
+    [/^(harikrishna|hari|ghanshyam|nilkanth|nil|yogi|amrut|ankit|fancy|muni|pragji|sugam|viragb)(?![a-z])/i, function (n, m) { return m[1].toLowerCase(); }],
+    [/title\s*-?\s*two/i, 'title-two'],
+    [/alok\s*-?\s*two/i, 'sms-alok-two'],
+    [/^gopika(?![a-z\s]*(two|three|2|3))(?![a-z])/i, 'gopika'],
     [/gopika\s*-?\s*two|gopikatwo|gopika2/i, 'gopika-two'],
     [/sangam|kautilya/i, 'hi-bharati-sangam-two'],
     [/amar\s*two|amartwo|bharti|bharati|gopika/i, 'bharti-gopika'],
     [/shree.?guj/i, 'shree-guj-768'],
+    [/kruti\s*-?\s*dev[-_\s]*(\d{3})?/i, function (n, m) { return 'hi-kruti-dev-' + (/^(010|020|040|050|060|080|140)$/.test(m[1]) ? m[1] : '010'); }],
+    [/devlys[-_\s]*(\d{3})?/i, function (n, m) { return 'hi-devlys-' + (/^(010|020|030)$/.test(m[1]) ? m[1] : '010'); }],
+    [/^agra(?![a-z])/i, 'hi-agra'],
+    [/walkman[-_\s]*chanakya/i, 'hi-walkman-chanakya'],
+    [/^chanakya(?![a-z])/i, 'hi-chanakya'],
+    [/^dv[bw]?w?[-_\s]*tt[-_\s]*yogesh\s*en/i, 'hi-dvb-tt-yogesh-en'],
+    [/^dv[bw]?w?[-_\s]*tt[-_\s]*(surekh|yogesh|ganesh)(?!\s*en)/i, function (n, m) { return 'hi-dv-tt-' + m[1].toLowerCase(); }],
+    [/^dv[-_\s]*shree[-_\s]*07/i, 'hi-dv-shree-0709'],
+    [/^shusha[-_\s]*(02|05)?(?!\d)/i, function (n, m) { return 'hi-shusha' + (m[1] ? '-' + m[1] : ''); }],
+    [/^shivaji[-_\s]*(01|02|05)(?!\d)/i, function (n, m) { return 'hi-shivaji-' + m[1]; }],
+    [/shree.?dev[-_\s]*(0708|0709|0710)/i, function (n, m) { return 'hi-shree-dev-' + m[1]; }],
+    [/shree.?dev7[-_\s]*(0708|0709|0712)/i, function (n, m) { return 'hi-shree-dev7-' + m[1]; }],
     [/shree.?dev/i, 'hi-shree-dev-0714']
   ];
 
@@ -27,9 +48,10 @@
   function fontFor(name) {
     if (!name) return null;
     for (var i = 0; i < FONT_HINTS.length; i++) {
-      if (FONT_HINTS[i][0].test(name)) {
+      var m = FONT_HINTS[i][0].exec(name);
+      if (m) {
         var r = FONT_HINTS[i][1];
-        return typeof r === 'function' ? r(name) : r;
+        return typeof r === 'function' ? r(name, m) : r;
       }
     }
     return null;
@@ -184,17 +206,21 @@
     return out;
   }
 
+  // The fonts used most: these need less text to be recognised than the others.
+  var MAIN_FONTS = ['sulekh', 'bharti-gopika', 'gopika-two', 'shree-guj-768', 'hi-sulekh', 'hi-bharati-sangam-two', 'hi-shree-dev-0714'];
+
   // The converter and fonts, when the page has them (tests can set them).
   var convHook = null;
   function setConverter(conv, fonts) { convHook = { conv: conv, fonts: fonts }; }
   // When the PDF's font names say nothing, judge the font from the text itself.
   function fontFromText(marked) {
     var h = convHook || (typeof window !== 'undefined' && window.GujConverter && window.GujFonts ? { conv: window.GujConverter, fonts: window.GujFonts } : null);
-    if (!h || !h.conv.detectFont) return null;
+    if (!h || !h.conv.chooseFont) return null;
     var sample = marked.replace(/\uE000[^\uE001]*\uE001/g, ' ').replace(/[\uE002]/g, ' ').slice(0, 4000);
-    var list = Object.keys(h.fonts).map(function (id) { return h.fonts[id]; });
-    var best = h.conv.detectFont(sample, list);
-    return best && best.ratio < 0.05 ? best.font.id : null;
+    var main = [], more = [];
+    Object.keys(h.fonts).forEach(function (id) { (MAIN_FONTS.indexOf(id) !== -1 ? main : more).push(h.fonts[id]); });
+    var font = h.conv.chooseFont(sample, main, more, null);
+    return font ? font.id : null;
   }
 
   function toUniFor(fontId) {
@@ -268,8 +294,15 @@
   // The danda (।) as each old font stores it.
   var DANDA_CODE = {
     'sulekh': 'ó', 'hi-sulekh': 'ó', 'bharti-gopika': '>', 'gopika-two': '>',
-    'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J'
+    'gopika': '>', 'gopika-two-arpita': '>', 'title-two': '>', 'sms-alok-two': '>', 'eklg-13b': '>',
+    'shree-guj-768': '&', 'hi-shree-dev-0714': '&', 'hi-bharati-sangam-two': 'J',
+    'hi-chanakya': 'Ð', 'hi-walkman-chanakya': 'A'
   };
+  ['010', '020', '040', '050', '060', '080', '140'].forEach(function (n) { DANDA_CODE['hi-kruti-dev-' + n] = 'A'; });
+  ['hi-devlys-010', 'hi-devlys-020', 'hi-devlys-030', 'hi-agra'].forEach(function (id) { DANDA_CODE[id] = 'A'; });
+  ['-0708', '-0709', '-0710', '7-0708', '7-0709', '7-0712'].forEach(function (n) { DANDA_CODE['hi-shree-dev' + n] = '&'; });
+  ['hi-dv-tt-surekh', 'hi-dv-tt-yogesh', 'hi-dvb-tt-yogesh-en', 'hi-dv-tt-ganesh', 'hi-dv-shree-0709'].forEach(function (id) { DANDA_CODE[id] = '*'; });
+  ['hi-shusha', 'hi-shusha-02', 'hi-shusha-05'].forEach(function (id) { DANDA_CODE[id] = '.'; });
 
   // PDFs place the verse marks ।। a little closer or further from the word
   // before them, so some lines came out with a space and some without. Every ।।
@@ -308,7 +341,7 @@
   // ---- Page wiring ----
   var fonts = window.GujFonts;
   var input = document.getElementById('pdfFile');
-  var drop = document.getElementById('pdfDrop');
+  var view = document.getElementById('pdfView');
   var status = document.getElementById('pdfStatus');
   var out = document.getElementById('pdfText');
   var pick = document.getElementById('pdfFont');
@@ -320,6 +353,12 @@
   function count() {
     var n = Array.from(out.value).length;
     countEl.textContent = n + (n === 1 ? ' character' : ' characters');
+    if (window.GCApp) window.GCApp.syncTools(out);
+  }
+
+  function setStatus(text, isError) {
+    status.textContent = text;
+    status.classList.toggle('error', !!isError);
   }
 
   function showFont() {
@@ -332,14 +371,14 @@
   function handle(file) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      status.textContent = 'That file is not a PDF.';
+      setStatus('That file is not a PDF. Choose a file that ends in .pdf.', true);
       return;
     }
-    status.textContent = 'Reading ' + file.name + '…';
+    setStatus('Reading ' + file.name + '…');
     out.value = ''; count(); lastRead = null;
     file.arrayBuffer().then(function (buf) {
       return readPdf(new Uint8Array(buf), function (n, total) {
-        status.textContent = 'Reading page ' + n + ' of ' + total + '…';
+        setStatus('Reading page ' + n + ' of ' + total + '…');
       });
     }).then(function (res) {
       out.value = res.text; count(); lastRead = res;
@@ -348,34 +387,48 @@
       showFont();
       var pagesTxt = res.pages + (res.pages === 1 ? ' page' : ' pages');
       if (!res.text) {
-        status.textContent = pagesTxt + ' read, but the PDF has no text in it. It may be a scanned image.';
+        setStatus(pagesTxt + ' read, but the PDF has no text in it. It may be a scanned image.', true);
       } else if (id) {
-        status.textContent = pagesTxt + ' read.';
+        setStatus(pagesTxt + ' read.');
       } else {
-        status.textContent = pagesTxt + ' read. Pick the font the PDF was typed in before you convert.';
+        setStatus(pagesTxt + ' read. Pick the font the PDF was typed in before you convert.');
       }
     }).catch(function (err) {
       var msg = err && err.name === 'PasswordException' ? 'This PDF is locked with a password, so its text could not be read.'
         : 'This PDF could not be read.';
-      status.textContent = msg;
+      setStatus(msg, true);
     });
   }
 
   input.addEventListener('change', function () { handle(input.files && input.files[0]); input.value = ''; });
+  // A PDF can be dropped anywhere on the PDF tab. On the other tabs a dropped
+  // file is refused, because the browser would open it in place of the page.
+  function hasFiles(e) {
+    return !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1;
+  }
   ['dragenter', 'dragover'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('dragging'); });
+    window.addEventListener(ev, function (e) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (view.hidden) e.dataTransfer.dropEffect = 'none';
+      else view.classList.add('dragging');
+    });
   });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('dragging'); });
+  window.addEventListener('dragleave', function (e) { if (!e.relatedTarget) view.classList.remove('dragging'); });
+  window.addEventListener('drop', function (e) {
+    view.classList.remove('dragging');
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (!view.hidden) handle(e.dataTransfer.files[0]);
   });
-  drop.addEventListener('drop', function (e) { handle(e.dataTransfer.files && e.dataTransfer.files[0]); });
   out.addEventListener('input', count);
   pick.addEventListener('change', showFont);
   document.getElementById('pdfConvert').addEventListener('click', function () {
-    if (!window.GCApp) return;
+    if (!window.GCApp || window.GCApp.needsText(out)) return;
     // If the text is as read from the PDF, English and numbers in ordinary fonts stay as they are.
     var unchanged = lastRead && lastRead.text === out.value && lastRead.marked !== lastRead.text;
     window.GCApp.openInConverter(out.value, pick.value, unchanged ? function (font, conv) { return convertMarked(lastRead.marked, font, conv); } : null);
   });
   showFont();
+  count();
 })();

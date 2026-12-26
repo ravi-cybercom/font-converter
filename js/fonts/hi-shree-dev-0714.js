@@ -339,7 +339,6 @@
       "Ÿ": "",
       " ": " "
     },
-    "deadFull": true
   };
   root.GujFonts = root.GujFonts || {};
   root.GujFonts[font.id] = font;
