@@ -36,7 +36,7 @@
     'shree-guj-768': ['GC Shree Guj', 'Shree-Guj-0768', 'SHREE_GUJ_OTF_0768', 'Shree Guj 768', 'Shree768'],
     'hi-sulekh': ['GC Hindi Sulekh', 'Hin_Devnagri_Bold_SULEKH', 'Hindi Sulekh', 'SULEKH'],
     'hi-bharati-sangam-two': ['GC Bharati Kautilya', 'B Bharati Sangam Two', 'BBharatiSangamTwo', 'Bharati Sangam Two'],
-    'hi-shree-dev-0714': ['SHREE-DEV-0714', 'Shree-Dev-0714', 'Shree Dev 0714', 'SHREE_DEV_OTF_0714']
+    'hi-shree-dev-0714': ['GC Shree Dev', 'SHREE-DEV-0714', 'Shree-Dev-0714', 'Shree Dev 0714', 'SHREE_DEV_OTF_0714']
   };
 
   // The other fonts are shown with the copy installed on the computer, if any.

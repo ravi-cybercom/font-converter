@@ -233,6 +233,7 @@ Shree Guj 768 is shown with `fonts/Shree_Guj_3313.ttf` (SHREE-GUJ7-3313P, Modula
 supplied by the project owner. Its glyphs were drawn and compared with the 768 table: the
 letters match, except on `¶ ‘ ’ “ ”`, which `unicode-range` in the CSS leaves out. Browsers
 rejected the original file for a wrong cmap header, so it was re-saved with fontTools; the glyphs are unchanged.
+In the same way Shree Dev 0714 is shown with `fonts/Shree_Dev7_0702.ttf` (SHREE-DEV7-0702), which differs on `³ ¶ ‘ ’`.
 
 ## Hindi
 

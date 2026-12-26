@@ -10,6 +10,9 @@
    codes except ¶ ‘ ’ “ ”: those five are left out so that they never show a wrong letter. */
 @font-face { font-family: "GC Shree Guj"; src: url("../fonts/Shree_Guj_3313.ttf") format("truetype"); font-display: swap;
   unicode-range: U+0020-00B5, U+00B7-2017, U+201A-201B, U+201E-2122, U+2219; }
+/* Shown for Shree Dev 0714. This is Shree-Dev7-0702: the same, except ³ ¶ ‘ ’. */
+@font-face { font-family: "GC Shree Dev"; src: url("../fonts/Shree_Dev7_0702.ttf") format("truetype"); font-display: swap;
+  unicode-range: U+0020-00B2, U+00B4-00B5, U+00B7-2017, U+201A-2122, U+2219; }
 
 /* Design tokens */
 :root {
