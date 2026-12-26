@@ -229,6 +229,11 @@ font files belong to their makers (Sulekh Softwares, Oasis Systems and Bhuj
 Mandir, as their name tables say) and were added at the project owner's request. If a file is missing, the page falls back
 to a copy of the font installed on the computer.
 
+Shree Guj 768 is shown with `fonts/Shree_Guj_3313.ttf` (SHREE-GUJ7-3313P, Modular Infotech),
+supplied by the project owner. Its glyphs were drawn and compared with the 768 table: the
+letters match, except on `¶ ‘ ’ “ ”`, which `unicode-range` in the CSS leaves out. Browsers
+rejected the original file for a wrong cmap header, so it was re-saved with fontTools; the glyphs are unchanged.
+
 ## Hindi
 
 The Hindi page of the reference has its own 20 demo conversions. All 20 were

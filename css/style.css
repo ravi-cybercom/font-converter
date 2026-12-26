@@ -6,6 +6,10 @@
 @font-face { font-family: "GC Unicode"; src: url("../fonts/Bhujmandir_Hari.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Gopika Two"; src: url("../fonts/Gopika_Two.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "GC Bharati Kautilya"; src: url("../fonts/Bharati_Kautilya_Hindi.ttf") format("truetype"); font-display: swap; }
+/* Shown for Shree Guj 768. This is Shree-Guj7-3313, which has the same letters on the same
+   codes except ¶ ‘ ’ “ ”: those five are left out so that they never show a wrong letter. */
+@font-face { font-family: "GC Shree Guj"; src: url("../fonts/Shree_Guj_3313.ttf") format("truetype"); font-display: swap;
+  unicode-range: U+0020-00B5, U+00B7-2017, U+201A-201B, U+201E-2122, U+2219; }
 
 /* Design tokens */
 :root {
